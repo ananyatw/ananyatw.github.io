@@ -44,7 +44,6 @@
   nav a:hover,nav .brand{color:var(--fg)}
   nav .brand{display:flex;align-items:center;gap:14px}
   nav{background:linear-gradient(rgba(11,11,13,.92),rgba(11,11,13,.6) 60%,rgba(11,11,13,0))}
-  @media (max-width:1000px){nav .links a[href="#s1"],nav .links a[href="#s2"]{display:none}}
   nav .brand svg{width:28px;height:28px;filter:drop-shadow(0 0 8px rgba(255,79,163,.35))}
   nav .links{align-items:center}
   nav a.cv{color:var(--fg);border:1px solid rgba(255,255,255,.25);padding:9px 16px;border-radius:999px;transition:border-color .3s,background .3s}
@@ -60,6 +59,9 @@
   .label::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);
     margin-right:16px;vertical-align:1px}
   .label.left{transform:translate(-100%,-50%)}
+  .city{position:fixed;left:0;top:0;z-index:11;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--fg);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .6s ease;text-shadow:0 0 12px rgba(0,0,0,.9)}
+  .city.on{opacity:.85}
   .anchor,.label,#hud{transition:opacity .5s ease}
   .hide{opacity:0!important}
 
@@ -337,13 +339,14 @@
 <nav>
   <a class="brand" href="#s0"><svg viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="navg" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="25"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient></defs><circle cx="16.3" cy="3.2" r="0.93" fill="url(#navg)" opacity="0.68"/><circle cx="11.1" cy="3.7" r="1.01" fill="url(#navg)" opacity="0.75"/><circle cx="17.5" cy="4.7" r="1.08" fill="url(#navg)" opacity="0.81"/><circle cx="7.6" cy="5.2" r="0.89" fill="url(#navg)" opacity="0.64"/><circle cx="20.0" cy="5.6" r="0.79" fill="url(#navg)" opacity="0.56"/><circle cx="12.0" cy="6.1" r="1.18" fill="url(#navg)" opacity="0.89"/><circle cx="22.0" cy="7.1" r="1.02" fill="url(#navg)" opacity="0.76"/><circle cx="5.8" cy="7.5" r="1.04" fill="url(#navg)" opacity="0.78"/><circle cx="16.9" cy="8.5" r="1.23" fill="url(#navg)" opacity="0.94"/><circle cx="23.8" cy="9.5" r="0.85" fill="url(#navg)" opacity="0.61"/><circle cx="8.1" cy="9.9" r="1.21" fill="url(#navg)" opacity="0.92"/><circle cx="22.1" cy="10.9" r="1.16" fill="url(#navg)" opacity="0.88"/><circle cx="3.3" cy="11.4" r="0.94" fill="url(#navg)" opacity="0.69"/><circle cx="13.5" cy="12.3" r="1.30" fill="url(#navg)" opacity="1.00"/><circle cx="24.9" cy="13.3" r="0.97" fill="url(#navg)" opacity="0.72"/><circle cx="5.0" cy="13.8" r="1.14" fill="url(#navg)" opacity="0.86"/><circle cx="19.5" cy="14.7" r="1.25" fill="url(#navg)" opacity="0.96"/><circle cx="3.6" cy="15.2" r="0.81" fill="url(#navg)" opacity="0.58"/><circle cx="9.8" cy="16.2" r="1.26" fill="url(#navg)" opacity="0.97"/><circle cx="23.3" cy="17.1" r="1.09" fill="url(#navg)" opacity="0.82"/><circle cx="3.9" cy="17.6" r="1.02" fill="url(#navg)" opacity="0.75"/><circle cx="15.7" cy="18.5" r="1.26" fill="url(#navg)" opacity="0.97"/><circle cx="23.5" cy="19.5" r="0.90" fill="url(#navg)" opacity="0.65"/><circle cx="7.7" cy="20.0" r="1.16" fill="url(#navg)" opacity="0.88"/><circle cx="19.7" cy="20.9" r="1.14" fill="url(#navg)" opacity="0.86"/><circle cx="5.9" cy="21.4" r="0.90" fill="url(#navg)" opacity="0.65"/><circle cx="12.7" cy="22.4" r="1.16" fill="url(#navg)" opacity="0.88"/><circle cx="19.6" cy="23.3" r="0.98" fill="url(#navg)" opacity="0.72"/><circle cx="9.6" cy="23.8" r="1.00" fill="url(#navg)" opacity="0.74"/><circle cx="15.4" cy="24.3" r="0.80" fill="url(#navg)" opacity="0.57"/><circle cx="14.9" cy="24.8" r="1.00" fill="url(#navg)" opacity="0.74"/></svg><span>Ananya Tiwari</span></a>
   <div class="links">
-    <a href="#s1">Philosophy</a><a href="#s2">Work</a><a href="#index">Index</a><a href="#s8">Contact</a><a class="cv" href="#resume" data-cv>Résumé</a>
+    <a href="#index">Index</a><a href="#s9">Contact</a><a class="cv" href="#resume" data-cv>Résumé</a>
   </div>
 </nav>
 
 <svg id="hud"><line id="leader" x1="0" y1="0" x2="0" y2="0"/></svg>
 <div class="anchor" id="anchor"></div>
 <div class="label" id="label"></div>
+<div id="cities"></div>
 
 <div class="captions" id="captions"></div>
 <div class="ticks" id="ticks"></div>
@@ -355,7 +358,7 @@
 <div class="rail r"><a class="v" href="mailto:ananya6304@gmail.com" data-email="ananya6304@gmail.com">ananya6304@gmail.com</a><span class="ln"></span></div>
 
 <section class="contact" id="contact">
-  <div class="k">09 / SAY HELLO</div>
+  <div class="k">10 / SAY HELLO</div>
   <h2>Let’s build<br><em>something new.</em></h2>
   <p class="sub">Good conversations find me easily. If you’ve got something interesting on your mind, my inbox is the place.</p>
   <div class="row">
@@ -624,6 +627,9 @@ const STEPS = [
   { name:"HELLO", title:"Ananya Tiwari.", text:"A product-minded technologist who works across the whole system, from the infrastructure holding things together to the person on the other side of the screen.",
     label:"BASED IN NEW ORLEANS", anchor:[0,.5,.87], pin:LL(-90.07,29.95),
     shape:{form:"globe", freq:1.6, amp:.3, stretch:[1.28,.95,1.05], bend:0,   rotY:0,  x:0} },
+  { name:"PLACES", title:"Delhi to New Orleans, the long way round.", text:"Born in Delhi. Raised in Dubai, from kindergarten through CBSE boards and the IB Diploma. Four years at Purdue in Indiana, then New Orleans since 2025. A global family, and 15 countries and counting.",
+    label:"", anchor:[0,1,0],
+    shape:{form:"globe", freq:1.6, amp:.3, stretch:[1.28,.95,1.05], bend:0, rotY:-1.457, rotX:.95, x:0, scale:1.1, route:1} },
   { name:"PHILOSOPHY", kind:"statement",
     statement:"Before I build anything, I watch. How people actually work, the workarounds they invent, the things they do that nobody designed for. Those habits are the real spec. As AI does more of the work, the human parts matter more, and I build systems that leave room for them.",
     label:"", anchor:[0,1,0],
@@ -886,6 +892,67 @@ const blob=new THREE.Points(geo,mat);
 const twin=new THREE.Points(geo,mat); twin.visible=false;
 const group=new THREE.Group(); group.add(blob,twin); scene.add(group);
 
+/* ---------- places route: glowing cities joined by particle trails ---------- */
+const CITIES=[["DELHI",77.21,28.61],["DUBAI",55.27,25.20],["WEST LAFAYETTE",-86.91,40.43],["NEW ORLEANS",-90.07,29.95]];
+const route=(()=>{
+  const unit=c=>{const v=LL(c[1],c[2],1);return new THREE.Vector3(...v).normalize();};
+  const U3=CITIES.map(unit), A=[],B=[],P=[];
+  const push=(a,b,t,seg,rnd,type)=>{A.push(a.x,a.y,a.z);B.push(b.x,b.y,b.z);P.push(t,seg,rnd,type);};
+  const per=mobile?900:1500;
+  for(let i=0;i<U3.length-1;i++) for(let k=0;k<per;k++) push(U3[i],U3[i+1],Math.random(),i,Math.random(),0);
+  U3.forEach((c,i)=>{for(let k=0;k<(mobile?260:420);k++) push(c,c,Math.random(),i,Math.random(),1);});
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));
+  g.setAttribute('aB',new THREE.Float32BufferAttribute(B,3));
+  g.setAttribute('aP',new THREE.Float32BufferAttribute(P,4));
+  const m=new THREE.ShaderMaterial({
+    uniforms:{uTime:U.uTime,uIntro:U.uIntro,uScale:U.uScale,uPix:U.uPix,uSize:U.uSize,uProg:{value:0},uRoute:{value:0},uSegs:{value:U3.length-1}},
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:`
+      attribute vec3 aB; attribute vec4 aP;
+      uniform float uTime,uIntro,uScale,uPix,uSize,uProg,uRoute,uSegs;
+      varying float vA; varying float vHot;
+      vec3 hash3(float n){return fract(sin(vec3(n,n*1.31,n*1.73))*43758.5453)-0.5;}
+      void main(){
+        float t=aP.x, seg=aP.y, rnd=aP.z, city=aP.w;
+        float reach=uProg*uSegs;                       // how far along the route we are
+        vec3 p; float a;
+        if(city<0.5){
+          float omega=acos(clamp(dot(position,aB),-1.0,1.0));
+          vec3 d=(sin((1.0-t)*omega)*position+sin(t*omega)*aB)/max(sin(omega),1e-4);
+          float lift=0.06+0.32*omega/3.14159;
+          p=normalize(d)*(1.075+lift*sin(3.14159*t))+hash3(rnd*91.0)*0.035*sin(3.14159*t);
+          float shown=step(t,clamp(reach-seg,0.0,1.0));
+          float pulse=pow(0.5+0.5*sin((t*3.0-uTime*1.6+seg)*6.2832),6.0);
+          a=shown*(0.28+0.5*pulse)*(0.45+0.55*rnd);
+          vHot=pulse;
+        } else {
+          float r=0.09*pow(rnd,1.8);
+          p=position*1.07+hash3(t*57.0+seg)*2.0*r;
+          a=smoothstep(seg-0.15,seg+0.05,reach)*(0.5+0.4*(1.0-rnd));
+          vHot=1.0-rnd;
+        }
+        p*=mix(0.42,1.0,uIntro)*uScale;
+        vec4 mv=modelViewMatrix*vec4(p,1.0);
+        gl_Position=projectionMatrix*mv;
+        float depth=smoothstep(-10.4,-7.4,mv.z);
+        vA=a*uRoute*mix(0.25,1.0,depth);
+        gl_PointSize=uSize*uPix*(city>0.5?2.2:1.45)*(0.6+rnd*0.8)*(8.0/-mv.z);
+      }`,
+    fragmentShader:`
+      varying float vA; varying float vHot;
+      void main(){
+        float d=length(gl_PointCoord-0.5); if(d>0.5) discard;
+        vec3 c=mix(vec3(1.0,0.72,0.42),vec3(1.0,0.93,0.78),vHot);
+        gl_FragColor=vec4(c*vA*smoothstep(0.5,0.1,d),1.0);
+      }`
+  });
+  const pts=new THREE.Points(g,m); pts.frustumCulled=false; pts.visible=false; blob.add(pts);
+  const host=document.getElementById('cities');
+  const els=CITIES.map(c=>{const e=document.createElement('div');e.className='city';e.textContent=c[0];host.appendChild(e);return e;});
+  return {pts,m,U3,els};
+})();
+
 /* starfield */
 const SN=1800, sp=new Float32Array(SN*3);
 for(let i=0;i<SN;i++){const u=Math.random()*2-1, a=Math.random()*6.2832, q=Math.sqrt(1-u*u); const v=new THREE.Vector3(q*Math.cos(a),u,q*Math.sin(a)).multiplyScalar(18+Math.random()*25);sp.set([v.x,v.y,v.z],i*3);}
@@ -927,7 +994,7 @@ function onScroll(){
 addEventListener('scroll',onScroll,{passive:true});
 
 /* ---------- animated params ---------- */
-const cur={w:[0,0,0,0,0,0],twin:0,dim:1,freq:1.6,amp:.3,sx:1.28,sy:.95,sz:1.05,bend:0,rotY:.2,x:0,scale:1};
+const cur={w:[0,0,0,0,0,0],twin:0,dim:1,freq:1.6,amp:.3,sx:1.28,sy:.95,sz:1.05,bend:0,rotY:.2,rotX:0,route:0,prog:0,x:0,scale:1};
 let labelFade=0;
 const anchorEl=document.getElementById('anchor'), labelEl=document.getElementById('label'),
       leader=document.getElementById('leader'), hud=document.getElementById('hud');
@@ -946,16 +1013,16 @@ function anchorPoint(dir,t,idx){
 
 let last=performance.now(), time=0;
 function frame(now){
-  const dt=Math.min((now-last)/1000,.05); last=now;
+  const dt=Math.max(0,Math.min((now-last)/1000,.05)); last=now;
   time+=dt*(reduce?.25:1);
   const s=STEPS[Math.max(active,0)].shape, k=1-Math.exp(-dt*2.2);
   cur.freq=lerp(cur.freq,s.freq,k); cur.amp=lerp(cur.amp,s.amp,k);
   cur.sx=lerp(cur.sx,s.stretch[0],k); cur.sy=lerp(cur.sy,s.stretch[1],k); cur.sz=lerp(cur.sz,s.stretch[2],k);
-  cur.bend=lerp(cur.bend,s.bend,k); cur.rotY=lerp(cur.rotY,s.rotY,k); cur.x=lerp(cur.x,s.x,k);
+  cur.bend=lerp(cur.bend,s.bend,k); cur.rotY=lerp(cur.rotY,s.rotY,k); cur.rotX=lerp(cur.rotX,s.rotX||0,k); cur.x=lerp(cur.x,s.x,k);
   cur.scale=lerp(cur.scale,s.scale||1,k);
   { const fi=FORMS.indexOf(s.form); for(let f=0;f<6;f++) cur.w[f]=lerp(cur.w[f],f===fi?1:0,k*1.2);
     U.uWa.value.set(cur.w[0],cur.w[1],cur.w[2]); U.uWb.value.set(cur.w[3],cur.w[4],cur.w[5]);
-    const ws=cur.w.reduce((a,b)=>a+b,0); blob.rotation.y=Math.sin(time*.22)*.18*ws; } cur.dim=lerp(cur.dim,inIndex?.3:(s.dim||1),k); cur.twin=lerp(cur.twin,s.twin||0,k);
+    const ws=cur.w.reduce((a,b)=>a+b,0); blob.rotation.y=Math.sin(time*.22)*.18*ws*(1-.8*cur.route); } cur.dim=lerp(cur.dim,inIndex?.3:(s.dim||1),k); cur.twin=lerp(cur.twin,s.twin||0,k);
   { const sep=cur.twin*(innerWidth<640?.7:1.15); blob.position.x=-sep; twin.position.x=sep;
     twin.scale.setScalar(Math.max(cur.twin,.001)); twin.visible=cur.twin>.01; } U.uDim.value=cur.dim;
 
@@ -965,10 +1032,28 @@ function frame(now){
   U.uStretch.value.set(cur.sx,cur.sy,cur.sz); U.uBend.value=cur.bend; U.uScale.value=cur.scale;
 
   mouse.x=lerp(mouse.x,mouse.tx,k); mouse.y=lerp(mouse.y,mouse.ty,k);
-  group.rotation.set(-.12+mouse.y*.18 + Math.sin(time*.23)*.06, cur.rotY+mouse.x*.3+Math.sin(time*.17)*.12, Math.sin(time*.13)*.05);
+  group.rotation.set(-.12+cur.rotX+mouse.y*.18 + Math.sin(time*.23)*.06, cur.rotY+mouse.x*.3+Math.sin(time*.17)*.12*(1-.7*cur.route), Math.sin(time*.13)*.05);
   group.position.x=cur.x*(innerWidth<900?0:1); group.position.y=innerWidth<640?.45:.36;
   stars.rotation.y=time*.006; stars.rotation.x=mouse.y*.03;
 
+  { const on=!inIndex && s.route?1:0;
+    cur.route=lerp(cur.route,on,k*1.4);
+    cur.prog = on ? Math.min(1,cur.prog+dt*(reduce?1:.32)) : Math.max(0,cur.prog-dt*1.5);
+    route.m.uniforms.uRoute.value=cur.route; route.m.uniforms.uProg.value=cur.prog;
+    route.pts.visible=cur.route>.01;
+    group.updateMatrixWorld();
+    const sc=lerp(.42,1,U.uIntro.value)*cur.scale, reach=cur.prog*(CITIES.length-1);
+    route.U3.forEach((u,i)=>{
+      const e=route.els[i], w=tmp.copy(u).multiplyScalar(1.07*sc).applyMatrix4(blob.matrixWorld);
+      nrm.copy(u).transformDirection(blob.matrixWorld); camDir.copy(camera.position).sub(w).normalize();
+      const face=nrm.dot(camDir)>.08; w.project(camera);
+      const x=(w.x*.5+.5)*innerWidth, y=(-w.y*.5+.5)*innerHeight, left=i<2;   // Asia labels to the right, US labels to the left (outside the arcs)
+      const ew=e.offsetWidth, fits=left ? x+24+ew<innerWidth-8 : x-24-ew>8;
+      if(fits) e.style.transform=`translate(${x+(left?24:-24)}px,${y+(i===2?-16:6)}px) translate(${left?'0':'-100%'},-50%)`;
+      else { const cx=Math.min(Math.max(x,8+ew/2),innerWidth-8-ew/2);   // narrow screens: stack labels above / below the city
+             e.style.transform=`translate(${cx}px,${y+(i%2?22:-22)}px) translate(-50%,-50%)`; }
+      e.classList.toggle('on',cur.route>.6 && face && reach>=i-.05);
+    }); }
   renderer.render(scene,camera);
 
   /* annotation */
