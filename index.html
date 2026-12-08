@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ananya Tiwari</title>
+<meta name="description" content="Ananya Tiwari is an AI product builder, engineer and designer in New Orleans.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0d; --fg:#ededf2; --muted:#8b8b97; --dim:#55555f;
+    --accent:#ff4fa3; --line:rgba(255,255,255,.55);
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:'Inter Tight',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg)}
+  body{font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+  .glow{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(ellipse 45% 40% at 50% 48%, rgba(120,30,90,.22), transparent 70%),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55));}
+
+  /* ---------- loader ---------- */
+  #loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:56px;transition:opacity .9s ease, visibility .9s}
+  #loader.done{opacity:0;visibility:hidden}
+  #loader canvas{width:min(520px,88vw);height:auto;aspect-ratio:1040/400}
+  #loader .load-txt{transition:opacity .4s}
+  #loader.leaving .load-txt{opacity:0}
+  .load-txt{font-family:var(--mono);font-size:13px;letter-spacing:.42em;color:var(--muted);display:flex;gap:18px}
+  .load-txt b{font-weight:400;color:var(--dim);min-width:4ch;text-align:right;letter-spacing:.1em}
+
+  /* ---------- nav ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+    padding:28px clamp(16px,4vw,48px);font-family:var(--mono);font-size:12px;letter-spacing:.28em;text-transform:uppercase}
+  nav .links{display:flex;gap:clamp(14px,3vw,36px)}
+  nav a{color:var(--muted);transition:color .3s}
+  nav a:hover,nav .brand{color:var(--fg)}
+  nav .brand{display:flex;align-items:center;gap:14px}
+  nav{background:linear-gradient(rgba(11,11,13,.92),rgba(11,11,13,.6) 60%,rgba(11,11,13,0))}
+  @media (max-width:1000px){nav .links a[href="#s1"],nav .links a[href="#s2"]{display:none}}
+  nav .brand svg{width:28px;height:28px;filter:drop-shadow(0 0 8px rgba(255,79,163,.35))}
+  nav .links{align-items:center}
+  nav a.cv{color:var(--fg);border:1px solid rgba(255,255,255,.25);padding:9px 16px;border-radius:999px;transition:border-color .3s,background .3s}
+  nav a.cv:hover{border-color:var(--fg);background:rgba(255,255,255,.06)}
+
+  /* ---------- annotation ---------- */
+  #hud{position:fixed;inset:0;z-index:10;pointer-events:none;width:100%;height:100%}
+  #hud line{stroke:var(--line);stroke-width:1}
+  .anchor{position:fixed;z-index:11;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;
+    box-shadow:0 0 0 4px rgba(255,255,255,.08),0 0 18px 4px rgba(255,255,255,.35);pointer-events:none}
+  .label{position:fixed;z-index:11;font-family:var(--mono);font-size:13px;letter-spacing:.3em;text-transform:uppercase;
+    white-space:nowrap;color:var(--fg);pointer-events:none;transform:translateY(-50%)}
+  .label::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);
+    margin-right:16px;vertical-align:1px}
+  .label.left{transform:translate(-100%,-50%)}
+  .anchor,.label,#hud{transition:opacity .5s ease}
+  .hide{opacity:0!important}
+
+  /* ---------- captions ---------- */
+  .captions::before{content:"";position:absolute;left:0;right:0;bottom:-90px;height:calc(100% + 200px);z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse 50% 55% at 50% 72%,rgba(11,11,13,.7),rgba(11,11,13,.35) 50%,transparent 75%)}
+  .statement::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(11,11,13,.88),rgba(11,11,13,.7) 55%,rgba(11,11,13,.15) 85%);opacity:0;transition:opacity .8s ease}
+  .statement.on::before{opacity:1}
+  .contact::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse 50% 45% at 50% 50%,rgba(11,11,13,.75),transparent 75%)}
+  .captions{position:fixed;left:0;right:0;bottom:clamp(40px,8vh,90px);z-index:12;pointer-events:none;
+    display:grid;place-items:center;padding:0 16px}
+  .cap{grid-area:1/1;text-align:center;opacity:0;transform:translateY(18px);filter:blur(6px);
+    transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1), filter .8s ease}
+  .cap.on{opacity:1;transform:none;filter:none}
+  .cap .k{font-family:var(--mono);font-size:11px;letter-spacing:.35em;color:var(--muted);margin-bottom:16px}
+  .cap h2{margin:0;font-weight:500;font-size:clamp(26px,3.6vw,52px);letter-spacing:-.045em;line-height:1.05;max-width:22ch}
+  .cap p{margin:14px auto 0;color:var(--muted);font-size:clamp(14px,1.2vw,17px);max-width:46ch;line-height:1.5}
+
+  /* ---------- progress ---------- */
+  .ticks{position:fixed;right:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:14px}
+  .ticks button{all:unset;cursor:pointer;width:18px;height:2px;background:var(--dim);transition:width .4s, background .4s}
+  .ticks button.on{width:34px;background:var(--fg)}
+
+  .scroll-hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:12;font-family:var(--mono);
+    font-size:10px;letter-spacing:.4em;color:var(--dim);transition:opacity .6s}
+
+  /* ---------- contact ---------- */
+  .contact{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:0 16px;opacity:0;pointer-events:none;transition:opacity .9s ease}
+  .contact.on{opacity:1;pointer-events:auto}
+  .contact .k{font-family:var(--mono);font-size:11px;letter-spacing:.35em;color:var(--muted)}
+  .contact h2{font-weight:500;font-size:clamp(40px,7vw,104px);letter-spacing:-.055em;line-height:.95;margin:22px 0 34px}
+  .contact h2 em{font-style:normal;background:linear-gradient(90deg,#8a7bff,#ff4fa3 55%,#ffb45a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .contact .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .contact .row a{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:14px 22px;
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(11,11,13,.45);backdrop-filter:blur(8px);transition:border-color .3s, background .3s}
+  .contact .row a:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.06)}
+  #mailToast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,12px);z-index:200;opacity:0;pointer-events:none;
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg);
+    background:rgba(20,18,26,.92);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:12px 20px;
+    transition:opacity .3s,transform .3s;white-space:nowrap}
+  #mailToast.on{opacity:1;transform:translate(-50%,0)}
+  .contact .row a.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .contact footer{position:absolute;bottom:24px;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--dim)}
+
+
+  /* ---------- philosophy statement ---------- */
+  .statement{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;justify-content:center;
+    padding:0 clamp(16px,9vw,170px);pointer-events:none}
+  @media (min-width:641px){.statement{padding-right:clamp(80px,14vw,260px)}}
+  @media (max-width:1100px){.ticks button::before{display:none}}
+  .statement .k{font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--muted);margin-bottom:30px;
+    opacity:0;transition:opacity .6s}
+  .statement p{margin:0;font-weight:500;font-size:clamp(26px,4.1vw,66px);letter-spacing:-.052em;line-height:1.1;max-width:1500px}
+  .statement span{opacity:0;filter:blur(8px);transition:opacity .35s, filter .35s}
+  .statement.on .k{opacity:1}
+  .statement.on span{opacity:1;filter:none;transition:opacity .7s ease calc(var(--d)*1ms), filter .7s ease calc(var(--d)*1ms)}
+
+  .count{position:fixed;left:clamp(16px,4vw,48px);bottom:28px;z-index:20;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--dim)}
+  .count b{color:var(--fg);font-weight:400}
+  .ticks{align-items:flex-end}
+  .ticks button{position:relative}
+  .ticks button::before{content:attr(data-name);position:absolute;right:calc(100% + 16px);top:-7px;font-family:var(--mono);
+    font-size:11px;letter-spacing:.22em;color:var(--fg);opacity:0;transition:opacity .4s;white-space:nowrap}
+  .ticks button.on::before{opacity:1}
+  .ticks.nolabel button::before{opacity:0!important}
+
+  /* ---------- side rails ---------- */
+  .rail{position:fixed;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:22px}
+  .rail.l{left:clamp(16px,3vw,40px)} .rail.r{right:clamp(16px,3vw,40px)}
+  .rail .ln{width:1px;height:80px;background:rgba(255,255,255,.22)}
+  .rail a{color:var(--muted);transition:color .3s, transform .3s;display:block}
+  .rail a:hover{color:var(--fg);transform:translateY(-3px)}
+  .rail svg{width:19px;height:19px;display:block}
+  .rail .v{writing-mode:vertical-rl;font-family:var(--mono);font-size:11px;letter-spacing:.22em}
+  .ticks{right:auto;left:clamp(16px,3vw,40px);align-items:flex-start;top:42%}
+  .ticks button::before{right:auto;left:calc(100% + 16px)}
+  .count{left:auto;bottom:auto;top:84px;right:clamp(16px,4vw,48px)}
+  .fadeout{opacity:0!important;pointer-events:none!important}
+  .ticks,.count,.scroll-hint{transition:opacity .6s}
+
+  /* ---------- the short version ---------- */
+  .index{position:relative;z-index:16;padding:26vh clamp(16px,9vw,170px) 60px;
+    background:linear-gradient(to bottom,rgba(11,11,13,0),rgba(11,11,13,.9) 22vh)}
+  .index .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .index .head .k{font-family:var(--mono);font-size:11px;letter-spacing:.35em;color:var(--muted);margin-bottom:18px}
+  .index h2{font-weight:500;font-size:clamp(36px,5.4vw,80px);letter-spacing:-.055em;line-height:.95;margin:0}
+  .index .head a{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:13px 20px;
+    border:1px solid rgba(255,255,255,.25);border-radius:999px;transition:border-color .3s,background .3s}
+  .index .head a:hover{border-color:var(--fg);background:rgba(255,255,255,.06)}
+  .block{display:grid;grid-template-columns:200px 1fr;gap:28px;padding:52px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .block>h3{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--muted);font-weight:400;margin:8px 0 0}
+  .job{display:grid;grid-template-columns:170px 1fr;gap:20px}
+  .job+.job{margin-top:44px}
+  .job .when{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim);padding-top:7px;line-height:1.7}
+  .job h4,.card h4{margin:0;font-weight:500;font-size:clamp(19px,1.7vw,24px);letter-spacing:-.035em}
+  .job h4 span{color:var(--muted)}
+  .job ul{margin:14px 0 0;padding:0;list-style:none;color:#b2b2be;line-height:1.55;font-size:15.5px;max-width:68ch}
+  .job li{position:relative;padding-left:24px;margin:9px 0}
+  .job li::before{content:"";position:absolute;left:0;top:.75em;width:11px;height:1px;background:var(--accent)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px;background:rgba(255,255,255,.02);
+    display:flex;flex-direction:column;gap:12px;transition:border-color .3s,transform .3s,background .3s}
+  .card:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04);transform:translateY(-3px)}
+  .card .badge{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--accent)}
+  .card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .card .tags{margin-top:auto;padding-top:6px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap}
+  .card .viz{height:120px;margin:-8px -8px 6px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.06);
+    background:radial-gradient(ellipse at 70% 0%,rgba(138,123,255,.12),transparent 60%),#111015}
+  .card .viz svg{width:100%;height:100%;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .card:hover .viz svg{transform:scale(1.06)}
+  .card .links{display:flex;gap:16px;padding-top:2px}
+  .card .links a{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--fg);
+    border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:3px;transition:border-color .3s}
+  .card .links a:hover{border-color:var(--accent)}
+  .card .go{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--fg)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chips span{font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:9px 15px;border:1px solid rgba(255,255,255,.12);border-radius:999px;color:#c4c4ce}
+  .edu h4{margin:0 0 6px;font-weight:500;font-size:clamp(19px,1.7vw,24px);letter-spacing:-.035em}
+  .edu p{margin:0;color:var(--muted)}
+  .index footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:40px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.25em;color:var(--dim)}
+  .index footer a:hover{color:var(--fg)}
+  .contact .sub{color:var(--muted);max-width:44ch;margin:-12px auto 32px;line-height:1.55;font-size:clamp(15px,1.3vw,18px)}
+  .contact .more{margin-top:26px;font-family:var(--mono);font-size:11px;letter-spacing:.25em;color:var(--muted)}
+  .contact .more:hover{color:var(--fg)}
+
+
+  /* ---------- résumé viewer ---------- */
+  .cvwrap{position:fixed;inset:0;z-index:40;overflow-y:auto;background:rgba(8,8,10,.72);
+    backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+    opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s}
+  .cvwrap.on{opacity:1;visibility:visible}
+  .cv-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;gap:10px;padding:20px clamp(16px,4vw,48px) 34px;
+    background:linear-gradient(rgba(8,8,10,.92) 55%,rgba(8,8,10,0))}
+  .cv-bar a,.cv-bar button{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    padding:12px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(11,11,13,.6);color:var(--fg);transition:border-color .3s,background .3s}
+  .cv-bar a:hover,.cv-bar button:hover{border-color:var(--fg)}
+  .cv-bar a.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .paper{position:relative;max-width:900px;margin:0 auto 10vh;padding:clamp(28px,5vw,64px);border-radius:22px;
+    background:linear-gradient(180deg,rgba(26,22,34,.92),rgba(14,13,17,.94));border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 40px 120px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.02) inset;
+    transform:translateY(40px) scale(.98);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+  .cvwrap.on .paper{transform:none}
+  .paper::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,#8a7bff,#ff4fa3,#ffb45a,transparent)}
+  .paper::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(ellipse 60% 40% at 85% 0%,rgba(255,79,163,.10),transparent 70%),radial-gradient(ellipse 50% 40% at 0% 100%,rgba(255,180,90,.06),transparent 70%)}
+  .cv-head{display:flex;gap:22px;align-items:center;padding-bottom:30px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .cv-head svg{width:54px;height:60px;flex:none;filter:drop-shadow(0 0 14px rgba(255,79,163,.35))}
+  .cv-head h2{margin:0;font-weight:500;font-size:clamp(34px,5vw,58px);letter-spacing:-.055em;line-height:1}
+  .cv-meta{margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+  .cv-meta a:hover{color:var(--fg)}
+  .cv-sec{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:30px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .cv-sec:last-child{border-bottom:0;padding-bottom:0}
+  .cv-sec>h3{margin:4px 0 0;font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.3em;
+    background:linear-gradient(90deg,#a99cff,#ff6fb4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cv-item+.cv-item{margin-top:26px}
+  .cv-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline}
+  .cv-row h4{margin:0;font-weight:500;font-size:19px;letter-spacing:-.03em}
+  .cv-row .d{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim)}
+  .cv-role{color:var(--muted);font-size:14.5px;margin-top:3px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .cv-role span:last-child{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim)}
+  .cv-item ul{margin:12px 0 0;padding:0;list-style:none;color:#b8b8c4;font-size:14.5px;line-height:1.6}
+  .cv-item li{position:relative;padding-left:22px;margin:7px 0}
+  .cv-item li::before{content:"";position:absolute;left:0;top:.8em;width:10px;height:1px;background:var(--accent)}
+  .cv-item p{margin:8px 0 0;color:#b8b8c4;font-size:14.5px;line-height:1.6}
+  .cv-badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:#ffb45a;border:1px solid rgba(255,180,90,.35);
+    padding:4px 9px;border-radius:999px;margin-left:10px;vertical-align:3px;white-space:nowrap}
+  .cv-kv{display:grid;grid-template-columns:130px 1fr;gap:6px 18px;font-size:14.5px;color:#b8b8c4;line-height:1.55}
+  .cv-kv b{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.2em;color:var(--muted);padding-top:3px}
+  @media (max-width:700px){.cv-sec,.cv-kv{grid-template-columns:1fr;gap:10px}.cv-head{flex-direction:column;align-items:flex-start}}
+
+  /* ---------- case studies ---------- */
+  .card .viz.photo{background:#f4f1ec}
+  .card .viz img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .card:hover .viz img{transform:scale(1.06)}
+  .cs .cv-bar{justify-content:space-between;align-items:center}
+  .cs .cv-bar .crumb{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;color:var(--muted)}
+  .cs-head{padding-bottom:34px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .cs-head .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;color:var(--muted)}
+  .cs-head h2{margin:16px 0 0;font-weight:500;font-size:clamp(40px,6.4vw,76px);letter-spacing:-.06em;line-height:.95}
+  .cs-head .lede{margin:18px 0 0;font-size:clamp(18px,1.9vw,24px);letter-spacing:-.025em;line-height:1.35;color:#d8d8e0;max-width:30ch}
+  .cs-head .note{margin:18px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--dim)}
+  .cs-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin:30px 0 0}
+  .cs-meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--dim)}
+  .cs-meta dd{margin:6px 0 0;font-size:14.5px;color:#d0d0da;line-height:1.45}
+  .cs p.t{margin:0 0 14px;color:#b9b9c4;font-size:16px;line-height:1.65;max-width:62ch}
+  .cs p.t:last-child{margin-bottom:0}
+  .cs p.t b{color:var(--fg);font-weight:500}
+  .fieldnote{position:relative;margin:0;padding:22px 24px 22px 26px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+  .fieldnote::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;border-radius:2px;background:linear-gradient(#8a7bff,#ff4fa3,#ffb45a)}
+  .fieldnote .fn{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--accent);margin-bottom:12px}
+  .fieldnote p{margin:0;font-size:clamp(17px,1.7vw,21px);letter-spacing:-.02em;line-height:1.45;color:#e6e6ee}
+  .flow{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:f}
+  .flow li{position:relative;padding:16px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);counter-increment:f}
+  .flow li::before{content:"0" counter(f);display:block;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--accent);margin-bottom:10px}
+  .flow li+li::after{content:"";position:absolute;left:-11px;top:24px;width:10px;height:1px;background:linear-gradient(90deg,#8a7bff,#ff4fa3)}
+  .flow b{display:block;font-weight:500;font-size:15px;letter-spacing:-.02em;margin-bottom:6px}
+  .flow span{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .rules div{padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
+  .rules b{display:block;font-weight:500;font-size:15px;margin-bottom:6px}
+  .rules span{font-size:13.5px;color:var(--muted);line-height:1.5}
+  .stat{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 16px}
+  .stat div{min-width:160px}
+  .stat strong{display:block;font-weight:500;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.05em;line-height:1;
+    background:linear-gradient(90deg,#a99cff,#ff6fb4 60%,#ffb45a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{display:block;margin-top:8px;font-size:13px;color:var(--muted);line-height:1.45;max-width:24ch}
+  .shot{margin:0 0 16px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#f4f1ec}
+  .shot img{display:block;width:100%;height:auto}
+  .shot figcaption{background:#121116;padding:12px 16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);line-height:1.6}
+  .shot.narrow{max-width:420px}
+  @media (max-width:760px){.flow,.rules{grid-template-columns:1fr}.flow li+li::after{display:none}}
+
+  .loopfig{margin:0 0 18px;padding:10px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:radial-gradient(ellipse at 50% 50%,rgba(255,79,163,.06),transparent 70%)}
+  .loopfig svg{display:block;width:100%;height:auto}
+  .loopfig .ln{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;fill:#ededf2}
+  .loopfig .ld{font-family:"Inter Tight",sans-serif;font-size:12.5px;fill:#8d8d99}
+  .loopfig .lc{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.28em;fill:#ff6fb4}
+  .flowdash{animation:flowdash 3s linear infinite}
+  @keyframes flowdash{to{stroke-dashoffset:-56}}
+  @media (prefers-reduced-motion:reduce){.flowdash{animation:none}}
+  /* ---------- moments ---------- */
+  .moment{display:grid;grid-template-columns:112px 1fr auto;gap:20px;align-items:baseline;padding:20px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .moment:first-child{border-top:0;padding-top:4px}
+  .moment .y{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim)}
+  .moment h4{margin:0;font-weight:500;font-size:clamp(17px,1.5vw,21px);letter-spacing:-.03em}
+  .moment p{margin:6px 0 0;color:var(--muted);font-size:14.5px;line-height:1.55;max-width:62ch}
+  .moment .tag{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--accent);white-space:nowrap}
+  .moments-more{display:inline-block;margin-top:22px;font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--muted)}
+  .moments-more:hover{color:var(--fg)}
+  .moment .mlink{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--fg);border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:2px}
+  .moment .mlink:hover{border-color:var(--accent)}
+  @media (max-width:700px){.moment{grid-template-columns:1fr;gap:6px}}
+
+  /* ---------- portrait ---------- */
+  .pic{margin:0;width:clamp(280px,30vw,400px);aspect-ratio:4/3;border-radius:18px;overflow:hidden;flex:none;background:#1a1a1f}
+  .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+  .pic.sm{width:60px;height:60px;aspect-ratio:auto;border-radius:50%}
+  .pic.sm img{object-position:48% 12%;transform:scale(1.9);transform-origin:48% 18%}
+  .about{display:grid;grid-template-columns:1fr auto;gap:clamp(28px,5vw,72px);align-items:center}
+  .about p{margin:0 0 18px;color:#b8b8c4;font-size:clamp(15.5px,1.25vw,18px);line-height:1.65;max-width:56ch}
+  .about p:first-child{color:var(--fg);font-size:clamp(19px,1.7vw,24px);letter-spacing:-.025em;line-height:1.45}
+  .about p:last-child{margin-bottom:0}
+  @media (max-width:900px){.about{grid-template-columns:1fr}.about .pic{order:-1;width:min(100%,420px)}}
+
+  .step{height:100vh}
+  @media (max-width:900px){
+    .block,.job{grid-template-columns:1fr;gap:12px}
+    .rail{display:none}
+  }
+  @media (max-width:640px){
+    nav .links a.cv{display:inline-block}
+    .count{display:none}
+    .label{font-size:11px;letter-spacing:.22em}
+    nav .links a:not(:last-child){display:none}
+    .ticks{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <canvas id="loadCanvas" width="1040" height="400"></canvas>
+  <div class="load-txt">LOADING <b id="pct">000</b></div>
+</div>
+
+<canvas id="gl"></canvas>
+<div class="glow"></div>
+
+<nav>
+  <a class="brand" href="#s0"><svg viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="navg" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="25"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient></defs><circle cx="16.3" cy="3.2" r="0.93" fill="url(#navg)" opacity="0.68"/><circle cx="11.1" cy="3.7" r="1.01" fill="url(#navg)" opacity="0.75"/><circle cx="17.5" cy="4.7" r="1.08" fill="url(#navg)" opacity="0.81"/><circle cx="7.6" cy="5.2" r="0.89" fill="url(#navg)" opacity="0.64"/><circle cx="20.0" cy="5.6" r="0.79" fill="url(#navg)" opacity="0.56"/><circle cx="12.0" cy="6.1" r="1.18" fill="url(#navg)" opacity="0.89"/><circle cx="22.0" cy="7.1" r="1.02" fill="url(#navg)" opacity="0.76"/><circle cx="5.8" cy="7.5" r="1.04" fill="url(#navg)" opacity="0.78"/><circle cx="16.9" cy="8.5" r="1.23" fill="url(#navg)" opacity="0.94"/><circle cx="23.8" cy="9.5" r="0.85" fill="url(#navg)" opacity="0.61"/><circle cx="8.1" cy="9.9" r="1.21" fill="url(#navg)" opacity="0.92"/><circle cx="22.1" cy="10.9" r="1.16" fill="url(#navg)" opacity="0.88"/><circle cx="3.3" cy="11.4" r="0.94" fill="url(#navg)" opacity="0.69"/><circle cx="13.5" cy="12.3" r="1.30" fill="url(#navg)" opacity="1.00"/><circle cx="24.9" cy="13.3" r="0.97" fill="url(#navg)" opacity="0.72"/><circle cx="5.0" cy="13.8" r="1.14" fill="url(#navg)" opacity="0.86"/><circle cx="19.5" cy="14.7" r="1.25" fill="url(#navg)" opacity="0.96"/><circle cx="3.6" cy="15.2" r="0.81" fill="url(#navg)" opacity="0.58"/><circle cx="9.8" cy="16.2" r="1.26" fill="url(#navg)" opacity="0.97"/><circle cx="23.3" cy="17.1" r="1.09" fill="url(#navg)" opacity="0.82"/><circle cx="3.9" cy="17.6" r="1.02" fill="url(#navg)" opacity="0.75"/><circle cx="15.7" cy="18.5" r="1.26" fill="url(#navg)" opacity="0.97"/><circle cx="23.5" cy="19.5" r="0.90" fill="url(#navg)" opacity="0.65"/><circle cx="7.7" cy="20.0" r="1.16" fill="url(#navg)" opacity="0.88"/><circle cx="19.7" cy="20.9" r="1.14" fill="url(#navg)" opacity="0.86"/><circle cx="5.9" cy="21.4" r="0.90" fill="url(#navg)" opacity="0.65"/><circle cx="12.7" cy="22.4" r="1.16" fill="url(#navg)" opacity="0.88"/><circle cx="19.6" cy="23.3" r="0.98" fill="url(#navg)" opacity="0.72"/><circle cx="9.6" cy="23.8" r="1.00" fill="url(#navg)" opacity="0.74"/><circle cx="15.4" cy="24.3" r="0.80" fill="url(#navg)" opacity="0.57"/><circle cx="14.9" cy="24.8" r="1.00" fill="url(#navg)" opacity="0.74"/></svg><span>Ananya Tiwari</span></a>
+  <div class="links">
+    <a href="#s1">Philosophy</a><a href="#s2">Work</a><a href="#index">Index</a><a href="#s8">Contact</a><a class="cv" href="#resume" data-cv>Résumé</a>
+  </div>
+</nav>
+
+<svg id="hud"><line id="leader" x1="0" y1="0" x2="0" y2="0"/></svg>
+<div class="anchor" id="anchor"></div>
+<div class="label" id="label"></div>
+
+<div class="captions" id="captions"></div>
+<div class="ticks" id="ticks"></div>
+<div class="scroll-hint" id="hint">SCROLL</div>
+
+<section class="statement" id="statement"><div class="k">PHILOSOPHY</div><p id="stmt"></p></section>
+<div class="count" id="count"></div>
+<div class="rail l"><a href="https://github.com/ananyatw" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a><a href="https://www.linkedin.com/in/ananyatw/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a><span class="ln"></span></div>
+<div class="rail r"><a class="v" href="mailto:ananya6304@gmail.com" data-email="ananya6304@gmail.com">ananya6304@gmail.com</a><span class="ln"></span></div>
+
+<section class="contact" id="contact">
+  <div class="k">09 / SAY HELLO</div>
+  <h2>Let’s build<br><em>something new.</em></h2>
+  <p class="sub">Good conversations find me easily. If you’ve got something interesting on your mind, my inbox is the place.</p>
+  <div class="row">
+    <a class="primary" href="mailto:ananya6304@gmail.com?subject=Hi%20Ananya" data-email="ananya6304@gmail.com">Email me</a>
+    <a href="https://www.linkedin.com/in/ananyatw/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/ananyatw" target="_blank" rel="noopener">GitHub</a>
+    <a href="#resume" data-cv>Résumé</a>
+  </div>
+  <a class="more" href="#index">PREFER THE SHORT VERSION? ↓</a>
+</section>
+
+<main id="steps"></main>
+
+<section class="index" id="index">
+  <div class="head">
+    <div><div class="k">THE SHORT VERSION</div><h2>Everything,<br>at a glance.</h2></div>
+    <a href="#resume" data-cv>View résumé ↗</a>
+  </div>
+
+  <div class="block">
+    <h3>ABOUT</h3>
+    <div class="about">
+      <div>
+        <p>Hi, I’m Ananya. I’m a product-minded technologist who likes to understand systems end to end, from the infrastructure holding things together to the person on the other side of the screen.</p>
+        <p>My work lives at the intersection of DevOps, AI and product thinking. I’m drawn to problems where the technical decisions and the human ones are impossible to separate. I studied Computer &amp; Information Technology at Purdue with a Minor in Design &amp; Innovation, and that combination pretty much describes how I approach everything.</p>
+        <p>The IB Diploma taught me early that the same problem looks different depending on where you stand. I’ve carried that across countries and teams ever since, and I try to bring more than one perspective to every table.</p>
+        <p>My path has taken me from enterprise automation at Copado in New Orleans, to researching AI markets across MENA at IDC in Dubai, to building voice and GenAI tools at a podcast-network startup.</p>
+      </div>
+      <figure class="pic"><img src="portrait.jpg?v=3" alt="Ananya Tiwari" loading="lazy" width="1000" height="750"></figure>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>MOMENTS</h3>
+    <div>
+      <div class="moment"><span class="y">2026</span><div><h4>Project Stitch wins DemoJam</h4><p>An idea I’d been sitting with for a while. Miles Gall and I pitched it together, and it took 49.3% of the company-wide vote.</p></div><span class="tag">WIN</span></div>
+      <div class="moment"><span class="y">AUG 4, 2026</span><div><h4>One year at Copado</h4><p>Recognized by CEO Ted Elliott for resolving challenges and helping customers succeed from day one.</p></div><span class="tag">MILESTONE</span></div>
+      <div class="moment"><span class="y">2026</span><div><h4>AI workshop with HEROES 360</h4><p>Taught high-schoolers in a New Orleans youth workforce program what AI is through games, including a drawing telephone game that shows how hallucinations compound, plus a design sprint on the UN Sustainable Development Goals with Xavier University volunteers.</p><a class="mlink" href="https://lnkd.in/p/gKBt8SWp" target="_blank" rel="noopener">WATCH ON LINKEDIN ↗</a></div><span class="tag">GIVING BACK</span></div>
+      <div class="moment"><span class="y">2026</span><div><h4>AICO Dubai at Dtec</h4><p>I spent the week learning how teams build AI that’s powerful, secure and responsible, with deep dives on agents and governance.</p></div><span class="tag">LEARNING</span></div>
+      <div class="moment"><span class="y">2025</span><div><h4>Women+ in Technology of Southeast Louisiana</h4><p>Showing up for the New Orleans women-in-tech community.</p></div><span class="tag">COMMUNITY</span></div>
+      <div class="moment"><span class="y">2025</span><div><h4>Graduated from Purdue</h4><p>B.S. Computer &amp; Information Technology, Minor in Design &amp; Innovation. Boiler Up. Hammer Down.</p></div><span class="tag">MILESTONE</span></div>
+      <a class="moments-more" href="https://www.linkedin.com/in/ananyatw/recent-activity/all/" target="_blank" rel="noopener">MORE ON LINKEDIN ↗</a>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>EXPERIENCE</h3>
+    <div>
+      <div class="job">
+        <div class="when">2025 – PRESENT<br>NEW ORLEANS</div>
+        <div><h4>DevOps Support Engineer + AI Tiger Team <span>@ Copado</span></h4>
+          <ul>
+            <li>Designed and shipped Copado’s Support Triage System and Omni-Channel Routing in Salesforce, serving global engineering teams.</li>
+            <li>Defined the routing logic, SLA guidelines and queue-prioritization docs that became the operational standard across support.</li>
+            <li>Architected Project Stitch, which uses AI to summarize Salesforce cases and docs and cuts time to resolution. It won Copado’s company-wide innovation vote.</li>
+            <li>Contributed to an internal AI tiger team shaping autonomous agent workflows alongside the VP of AI and co-founder.</li>
+          </ul></div>
+      </div>
+      <div class="job">
+        <div class="when">JUN – AUG 2024<br>DUBAI</div>
+        <div><h4>Research Analyst Intern <span>@ International Data Corporation</span></h4>
+          <ul>
+            <li>Analyzed cloud and GenAI market dynamics across a $1B+ MENA technology market.</li>
+            <li>Authored 2 research reports that drove a 40% increase in stakeholder engagement during technology investment decisions.</li>
+            <li>Delivered insights that accelerated enterprise clients’ shift toward hybrid multicloud.</li>
+          </ul></div>
+      </div>
+      <div class="job">
+        <div class="when">MAY – JUN 2024</div>
+        <div><h4>AI &amp; Product Strategy Intern <span>@ Digitent</span></h4>
+          <ul>
+            <li>Contributed to ekoz.ai, an AI voice replication system used by 100+ podcast creators, cutting ad production time by 30%.</li>
+            <li>Designed a content categorization framework matching ads to podcasters, lifting listener engagement by 25%.</li>
+            <li>Increased creator satisfaction by 40% through personalized GenAI-powered ad scripting.</li>
+          </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>PROJECTS</h3>
+    <div class="cards">
+      <div class="card">
+        <div class="viz"><svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient></defs><rect x="34" y="28" width="232" height="74" rx="37" fill="none" stroke="url(#gs)" stroke-width="1.6" opacity=".9"/><rect x="34" y="28" width="232" height="74" rx="37" fill="none" stroke="url(#gs)" stroke-width="6" opacity=".12"/><circle cx="70" cy="28" r="4.5" fill="#111015" stroke="url(#gs)" stroke-width="1.6"/><circle cx="150" cy="28" r="4.5" fill="#111015" stroke="url(#gs)" stroke-width="1.6"/><circle cx="230" cy="28" r="4.5" fill="#111015" stroke="url(#gs)" stroke-width="1.6"/><circle cx="230" cy="102" r="4.5" fill="#111015" stroke="url(#gs)" stroke-width="1.6"/><circle cx="70" cy="102" r="4.5" fill="#111015" stroke="url(#gs)" stroke-width="1.6"/><text x="150" y="70" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="2.5" fill="#c9c9d4">CASE → DOCS</text></svg></div>
+        <div class="badge">DEMOJAM WINNER · COPADO</div><h4>Project Stitch</h4>
+        <p>An AI layer that turns resolved support cases into documentation, so the fix for a hard bug doesn’t vanish when the case closes.</p>
+        <div class="tags"><span>Salesforce</span><span>RAG</span><span>Slack</span></div>
+        <div class="links"><a href="#stitch" data-cs="stitch">Case study →</a></div>
+      </div>
+      <div class="card">
+        <div class="viz"><svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient></defs><rect x="22" y="45" width="13" height="65" rx="1.5" fill="#ffb45a" opacity="0.55"/><rect x="37" y="20" width="9" height="90" rx="1.5" fill="#8a7bff" opacity="0.85"/><rect x="48" y="22" width="9" height="88" rx="1.5" fill="#e64fc0" opacity="0.55"/><rect x="59" y="27" width="9" height="83" rx="1.5" fill="#ffb45a" opacity="0.55"/><rect x="70" y="49" width="11" height="61" rx="1.5" fill="#2a2440" opacity="1"/><rect x="83" y="18" width="9" height="92" rx="1.5" fill="#8a7bff" opacity="0.7"/><rect x="94" y="18" width="9" height="92" rx="1.5" fill="#ffb45a" opacity="0.55"/><rect x="105" y="52" width="11" height="58" rx="1.5" fill="#2a2440" opacity="0.7"/><rect x="118" y="28" width="13" height="82" rx="1.5" fill="#b65cd6" opacity="0.55"/><rect x="133" y="19" width="13" height="91" rx="1.5" fill="#b65cd6" opacity="0.55"/><rect x="148" y="31" width="11" height="79" rx="1.5" fill="#8a7bff" opacity="0.55"/><rect x="161" y="41" width="9" height="69" rx="1.5" fill="#4a3f8f" opacity="1"/><rect x="172" y="25" width="13" height="85" rx="1.5" fill="#4a3f8f" opacity="0.85"/><rect x="187" y="39" width="13" height="71" rx="1.5" fill="#b65cd6" opacity="0.7"/><rect x="202" y="18" width="9" height="92" rx="1.5" fill="#ff4fa3" opacity="1"/><rect x="213" y="26" width="13" height="84" rx="1.5" fill="#ff4fa3" opacity="0.55"/><rect x="228" y="22" width="9" height="88" rx="1.5" fill="#ffb45a" opacity="0.7"/><rect x="239" y="45" width="13" height="65" rx="1.5" fill="#4a3f8f" opacity="1"/><rect x="254" y="50" width="9" height="60" rx="1.5" fill="#2a2440" opacity="0.85"/><rect x="265" y="32" width="13" height="78" rx="1.5" fill="#4a3f8f" opacity="1"/><rect x="14" y="110" width="272" height="5" rx="2" fill="url(#g1)" opacity=".7"/></svg></div>
+        <div class="badge">LIVE</div><h4>Midnight Library</h4>
+        <p>A reading tracker styled as a wooden bookshelf. It holds favorites, poll-seeded recommendations and your own shelves, and runs entirely in the browser with no backend.</p>
+        <div class="tags"><span>JavaScript</span><span>HTML</span><span>CSS</span></div>
+        <div class="links"><a href="https://ananyatw.github.io/midnight-library/" target="_blank" rel="noopener">Live ↗</a><a href="https://github.com/ananyatw/midnight-library" target="_blank" rel="noopener">Code ↗</a></div>
+      </div>
+      <div class="card">
+        <div class="viz"><svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient><linearGradient id="g4h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient></defs><line x1="0" x2="300" y1="30" y2="30" stroke="#fff" opacity=".05"/><line x1="0" x2="300" y1="60" y2="60" stroke="#fff" opacity=".05"/><line x1="0" x2="300" y1="90" y2="90" stroke="#fff" opacity=".05"/><path d="M0 88 L10 86 L20 88 L30 93 L40 84 L50 86 L60 94 L70 98 L80 102 L90 101 L100 93 L110 98 L120 94 L130 99 L140 107 L150 104 L160 101 L170 108 L180 108 L190 100 L200 92 L210 84 L220 91 L230 96 L240 88 L250 94 L260 102 L270 104 L280 100 L290 100 L300 92 L300 130 L0 130 Z" fill="url(#g4)" opacity=".22"/><path d="M0 88 L10 86 L20 88 L30 93 L40 84 L50 86 L60 94 L70 98 L80 102 L90 101 L100 93 L110 98 L120 94 L130 99 L140 107 L150 104 L160 101 L170 108 L180 108 L190 100 L200 92 L210 84 L220 91 L230 96 L240 88 L250 94 L260 102 L270 104 L280 100 L290 100 L300 92" fill="none" stroke="url(#g4h)" stroke-width="2"/><circle cx="298" cy="92" r="4" fill="#ffb45a"/><circle cx="298" cy="92" r="9" fill="#ffb45a" opacity=".2"/></svg></div>
+        <div class="badge">LIVE</div><h4>Global Markets</h4>
+        <p>A single-page market dashboard with live quotes and a Learn tab that explains markets in plain English using an LLM. It falls back to demo data when there are no API keys.</p>
+        <div class="tags"><span>Vanilla JS</span><span>Node.js</span><span>Twelve Data</span></div>
+        <div class="links"><a href="https://global-markets-production-a7b6.up.railway.app/" target="_blank" rel="noopener">Live ↗</a><a href="https://github.com/ananyatw/global-markets" target="_blank" rel="noopener">Code ↗</a></div>
+      </div>
+      <div class="card">
+        <div class="viz"><svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient></defs><circle cx="232" cy="44" r="24" fill="url(#g2)"/><circle cx="244" cy="36" r="22" fill="#111015"/><path d="M0 70 Q 25 60 50 70 Q 75 60 100 70 Q 125 60 150 70 Q 175 60 200 70 Q 225 60 250 70 Q 275 60 300 70" fill="none" stroke="url(#g2)" stroke-width="1.4" opacity="0.9"/><path d="M0 82 Q 25 92 50 82 Q 75 92 100 82 Q 125 92 150 82 Q 175 92 200 82 Q 225 92 250 82 Q 275 92 300 82" fill="none" stroke="url(#g2)" stroke-width="1.4" opacity="0.72"/><path d="M0 94 Q 25 84 50 94 Q 75 84 100 94 Q 125 84 150 94 Q 175 84 200 94 Q 225 84 250 94 Q 275 84 300 94" fill="none" stroke="url(#g2)" stroke-width="1.4" opacity="0.54"/><path d="M0 106 Q 25 116 50 106 Q 75 116 100 106 Q 125 116 150 106 Q 175 116 200 106 Q 225 116 250 106 Q 275 116 300 106" fill="none" stroke="url(#g2)" stroke-width="1.4" opacity="0.36"/><circle cx="25" cy="13" r="0.9" fill="#fff" opacity="0.5"/><circle cx="186" cy="50" r="0.6" fill="#fff" opacity="0.3"/><circle cx="195" cy="52" r="0.9" fill="#fff" opacity="0.8"/><circle cx="155" cy="51" r="0.9" fill="#fff" opacity="0.5"/><circle cx="191" cy="32" r="1.2" fill="#fff" opacity="0.5"/><circle cx="13" cy="37" r="0.9" fill="#fff" opacity="0.3"/><circle cx="164" cy="15" r="0.9" fill="#fff" opacity="0.3"/><circle cx="63" cy="57" r="0.9" fill="#fff" opacity="0.3"/><circle cx="197" cy="23" r="0.9" fill="#fff" opacity="0.5"/><circle cx="135" cy="13" r="0.6" fill="#fff" opacity="0.5"/><circle cx="110" cy="43" r="0.9" fill="#fff" opacity="0.3"/><circle cx="118" cy="43" r="0.9" fill="#fff" opacity="0.8"/><circle cx="114" cy="30" r="1.2" fill="#fff" opacity="0.5"/><circle cx="67" cy="17" r="0.6" fill="#fff" opacity="0.3"/><circle cx="46" cy="22" r="1.2" fill="#fff" opacity="0.3"/><circle cx="11" cy="39" r="1.2" fill="#fff" opacity="0.3"/><circle cx="75" cy="26" r="0.6" fill="#fff" opacity="0.3"/><circle cx="115" cy="42" r="0.9" fill="#fff" opacity="0.8"/><circle cx="152" cy="28" r="0.6" fill="#fff" opacity="0.8"/><circle cx="139" cy="47" r="1.2" fill="#fff" opacity="0.8"/><circle cx="197" cy="11" r="0.9" fill="#fff" opacity="0.8"/><circle cx="151" cy="33" r="0.9" fill="#fff" opacity="0.5"/><circle cx="108" cy="14" r="0.9" fill="#fff" opacity="0.8"/><circle cx="110" cy="11" r="0.6" fill="#fff" opacity="0.3"/><circle cx="61" cy="36" r="0.6" fill="#fff" opacity="0.3"/><circle cx="95" cy="46" r="0.6" fill="#fff" opacity="0.3"/></svg></div>
+        <div class="badge">PRIVATE BY DESIGN</div><h4>Somnia</h4>
+        <p>A dream journal with grounded psychological interpretation, a mood calendar and pattern-finding. It runs on a local LLM, so nothing leaves your machine.</p>
+        <div class="tags"><span>JavaScript</span><span>Node.js</span><span>Ollama</span></div>
+        <div class="links"><a href="https://github.com/ananyatw/somnia" target="_blank" rel="noopener">Code ↗</a></div>
+      </div>
+      <div class="card">
+        <div class="viz"><svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient><linearGradient id="g3h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient></defs><circle cx="20" cy="22" r="1.2" fill="url(#g3)" opacity="0.25"/><circle cx="35" cy="22" r="1.8" fill="url(#g3)" opacity="0.36"/><circle cx="50" cy="22" r="1.6" fill="url(#g3)" opacity="0.33"/><circle cx="65" cy="22" r="2.7" fill="url(#g3)" opacity="0.52"/><circle cx="80" cy="22" r="1.3" fill="url(#g3)" opacity="0.27"/><circle cx="95" cy="22" r="4.9" fill="url(#g3)" opacity="0.91"/><circle cx="110" cy="22" r="3.8" fill="url(#g3)" opacity="0.71"/><circle cx="125" cy="22" r="1.8" fill="url(#g3)" opacity="0.36"/><circle cx="140" cy="22" r="2.3" fill="url(#g3)" opacity="0.44"/><circle cx="155" cy="22" r="2.7" fill="url(#g3)" opacity="0.51"/><circle cx="170" cy="22" r="2.7" fill="url(#g3)" opacity="0.52"/><circle cx="20" cy="38" r="1.7" fill="url(#g3)" opacity="0.34"/><circle cx="35" cy="38" r="4.8" fill="url(#g3)" opacity="0.89"/><circle cx="50" cy="38" r="5.4" fill="url(#g3)" opacity="0.99"/><circle cx="65" cy="38" r="3.2" fill="url(#g3)" opacity="0.60"/><circle cx="80" cy="38" r="3.2" fill="url(#g3)" opacity="0.61"/><circle cx="95" cy="38" r="1.6" fill="url(#g3)" opacity="0.31"/><circle cx="110" cy="38" r="1.6" fill="url(#g3)" opacity="0.33"/><circle cx="125" cy="38" r="2.6" fill="url(#g3)" opacity="0.51"/><circle cx="140" cy="38" r="2.3" fill="url(#g3)" opacity="0.45"/><circle cx="155" cy="38" r="4.7" fill="url(#g3)" opacity="0.87"/><circle cx="170" cy="38" r="1.9" fill="url(#g3)" opacity="0.37"/><circle cx="20" cy="54" r="1.3" fill="url(#g3)" opacity="0.27"/><circle cx="35" cy="54" r="5.2" fill="url(#g3)" opacity="0.96"/><circle cx="50" cy="54" r="3.4" fill="url(#g3)" opacity="0.65"/><circle cx="65" cy="54" r="1.8" fill="url(#g3)" opacity="0.36"/><circle cx="80" cy="54" r="3.5" fill="url(#g3)" opacity="0.66"/><circle cx="95" cy="54" r="1.3" fill="url(#g3)" opacity="0.27"/><circle cx="110" cy="54" r="3.4" fill="url(#g3)" opacity="0.65"/><circle cx="125" cy="54" r="5.3" fill="url(#g3)" opacity="0.98"/><circle cx="140" cy="54" r="4.8" fill="url(#g3)" opacity="0.90"/><circle cx="155" cy="54" r="4.1" fill="url(#g3)" opacity="0.77"/><circle cx="170" cy="54" r="2.3" fill="url(#g3)" opacity="0.45"/><circle cx="20" cy="70" r="2.7" fill="url(#g3)" opacity="0.53"/><circle cx="35" cy="70" r="1.9" fill="url(#g3)" opacity="0.38"/><circle cx="50" cy="70" r="4.4" fill="url(#g3)" opacity="0.83"/><circle cx="65" cy="70" r="3.4" fill="url(#g3)" opacity="0.65"/><circle cx="80" cy="70" r="4.5" fill="url(#g3)" opacity="0.83"/><circle cx="95" cy="70" r="2.6" fill="url(#g3)" opacity="0.50"/><circle cx="110" cy="70" r="2.1" fill="url(#g3)" opacity="0.42"/><circle cx="125" cy="70" r="4.6" fill="url(#g3)" opacity="0.86"/><circle cx="140" cy="70" r="5.3" fill="url(#g3)" opacity="0.99"/><circle cx="155" cy="70" r="4.8" fill="url(#g3)" opacity="0.89"/><circle cx="170" cy="70" r="4.6" fill="url(#g3)" opacity="0.85"/><circle cx="20" cy="86" r="4.6" fill="url(#g3)" opacity="0.86"/><circle cx="35" cy="86" r="4.3" fill="url(#g3)" opacity="0.80"/><circle cx="50" cy="86" r="2.2" fill="url(#g3)" opacity="0.42"/><circle cx="65" cy="86" r="3.4" fill="url(#g3)" opacity="0.64"/><circle cx="80" cy="86" r="2.7" fill="url(#g3)" opacity="0.52"/><circle cx="95" cy="86" r="1.3" fill="url(#g3)" opacity="0.27"/><circle cx="110" cy="86" r="1.3" fill="url(#g3)" opacity="0.27"/><circle cx="125" cy="86" r="2.4" fill="url(#g3)" opacity="0.46"/><circle cx="140" cy="86" r="2.3" fill="url(#g3)" opacity="0.44"/><circle cx="155" cy="86" r="4.1" fill="url(#g3)" opacity="0.77"/><circle cx="170" cy="86" r="5.2" fill="url(#g3)" opacity="0.97"/><circle cx="20" cy="102" r="3.1" fill="url(#g3)" opacity="0.59"/><circle cx="35" cy="102" r="5.1" fill="url(#g3)" opacity="0.95"/><circle cx="50" cy="102" r="5.3" fill="url(#g3)" opacity="0.99"/><circle cx="65" cy="102" r="5.2" fill="url(#g3)" opacity="0.97"/><circle cx="80" cy="102" r="2.7" fill="url(#g3)" opacity="0.52"/><circle cx="95" cy="102" r="2.1" fill="url(#g3)" opacity="0.42"/><circle cx="110" cy="102" r="2.2" fill="url(#g3)" opacity="0.42"/><circle cx="125" cy="102" r="2.0" fill="url(#g3)" opacity="0.40"/><circle cx="140" cy="102" r="2.1" fill="url(#g3)" opacity="0.40"/><circle cx="155" cy="102" r="3.8" fill="url(#g3)" opacity="0.72"/><circle cx="170" cy="102" r="5.0" fill="url(#g3)" opacity="0.93"/><rect x="195" y="20" width="92" height="9" rx="4.5" fill="url(#g3h)" opacity="1.00"/><rect x="195" y="39" width="74" height="9" rx="4.5" fill="url(#g3h)" opacity="0.85"/><rect x="195" y="58" width="60" height="9" rx="4.5" fill="url(#g3h)" opacity="0.70"/><rect x="195" y="77" width="45" height="9" rx="4.5" fill="url(#g3h)" opacity="0.55"/><rect x="195" y="96" width="30" height="9" rx="4.5" fill="url(#g3h)" opacity="0.40"/></svg></div>
+        <div class="badge">LEARNS YOUR TASTE</div><h4>Pantry Index</h4>
+        <p>Snap your fridge and get ranked recipes from a TF-IDF and cosine-similarity engine, blended with a taste profile that improves as you rate.</p>
+        <div class="tags"><span>React</span><span>FastAPI</span><span>scikit-learn</span></div>
+        <div class="links"><a href="https://github.com/ananyatw/recipe-recommender" target="_blank" rel="noopener">Code ↗</a></div>
+      </div>
+      <div class="card">
+        <div class="viz photo"><img src="stockher-win.jpg" alt="Ananya and her teammate holding winner certificates under the StockHer 3rd place slide" loading="lazy" style="object-position:50% 30%"></div>
+        <div class="badge">3RD PLACE OVERALL · INNOVATEHER</div><h4>Stock(H)er</h4>
+        <p>A hackathon stock analyzer in C that pulls live NASDAQ data and financials, then layers AI insight on top. We named it for fun and didn’t expect to win.</p>
+        <div class="tags"><span>C</span><span>Marketstack</span><span>FMP</span><span>Gen AI</span></div>
+        <div class="links"><a href="#stockher" data-cs="stockher">Case study →</a><a href="https://devpost.com/software/stock-wise-girly-edition" target="_blank" rel="noopener">Devpost ↗</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>EDUCATION</h3>
+    <div class="edu"><h4>Purdue University</h4>
+      <p>B.S. Computer &amp; Information Technology · Minor in Design &amp; Innovation · 2025</p></div>
+  </div>
+
+  <div class="block">
+    <h3>LATELY WORKING WITH</h3>
+    <div class="chips"><span>Salesforce</span><span>Copado</span><span>AWS</span><span>Docker</span><span>Python</span><span>SQL</span><span>Git</span><span>Generative AI</span><span>Autonomous agent design</span></div>
+  </div>
+
+  <footer><span>© <span id="yr"></span> ANANYA TIWARI · NEW ORLEANS</span><a href="#s0">BACK TO TOP ↑</a></footer>
+</section>
+
+<div class="cvwrap cs" id="cs-stitch" role="dialog" aria-modal="true" aria-label="Project Stitch case study">
+  <div class="cv-bar"><span class="crumb">CASE STUDY 01</span><button class="csClose" aria-label="Close case study">Close ✕</button></div>
+  <article class="paper">
+    <header class="cs-head"><div class="k">CASE STUDY · COPADO AI CZAR PROGRAM · 2026</div><h2>Project Stitch</h2>
+      <p class="lede">Closing the loop between support cases and the docs customers actually read.</p>
+      <dl class="cs-meta"><div><dt>ROLE</dt><dd>Idea owner and project lead. I wrote the pitch and the PRDs while working as a support engineer</dd></div><div><dt>PROGRAM</dt><dd>AI Czar, an internal program run by our CEO. My pitch was selected by the board</dd></div><div><dt>TEAM</dt><dd>Pitched with Miles Gall. Core build team of four</dd></div><div><dt>RECOGNITION</dt><dd>DemoJam winner, 49.3% of the company vote</dd></div></dl>
+      <p class="note">Shared at a high level. The internals belong to Copado.</p>
+    </header>
+    <section class="cv-sec"><h3>FIELD NOTE</h3><div><figure class="fieldnote"><div class="fn">WHAT I NOTICED</div><p>Support engineers were already flagging cases as “Needs Knowledge Base Article.” The flags just went nowhere. The fix for a hard bug lived in a Slack thread and a closed case, and then it was gone. People were telling the system what was missing. Nothing was built to listen.</p></figure></div></section>
+    <section class="cv-sec"><h3>THE PROBLEM</h3><div><p class="t">Three costs kept showing up. Gathering context on a complex ticket could take <b>over an hour</b>, often most of the ticket’s life. Knowledge disappeared at case closure. And the docs team was prioritizing by release cadence instead of by where customers actually struggled.</p><p class="t">The tech writers weren’t the bottleneck because they were slow. They were overwhelmed, and nobody can hand-check thousands of raw AI drafts.</p></div></section>
+    <section class="cv-sec"><h3>THE LOOP</h3><div><figure class="loopfig"><svg viewBox="-30 0 700 340" role="img" aria-label="The Stitch loop: support engineer, AI match, volume, Slack handoff, writer review, back to published docs"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a7bff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffb45a"/></linearGradient></defs><rect x="40" y="60" width="560" height="220" rx="110" fill="none" stroke="url(#lg)" stroke-width="10" opacity=".1"/><rect x="40" y="60" width="560" height="220" rx="110" fill="none" stroke="url(#lg)" stroke-width="1.6" opacity=".55"/><rect class="flowdash" x="40" y="60" width="560" height="220" rx="110" fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-dasharray="6 22"/><text x="320" y="164" text-anchor="middle" class="lc">PUBLISHED DOCS</text><text x="320" y="182" text-anchor="middle" class="ld">and the loop starts again</text><circle cx="120" cy="60" r="9" fill="#111015" stroke="url(#lg)" stroke-width="2"/><circle cx="120" cy="60" r="3" fill="#fff"/><text x="120" y="26" text-anchor="middle" class="ln">01 · SUPPORT ENGINEER</text><text x="120" y="42" text-anchor="middle" class="ld">resolves + flags case</text><circle cx="380" cy="60" r="9" fill="#111015" stroke="url(#lg)" stroke-width="2"/><circle cx="380" cy="60" r="3" fill="#fff"/><text x="380" y="26" text-anchor="middle" class="ln">02 · AI MATCH</text><text x="380" y="42" text-anchor="middle" class="ld">finds real doc gaps</text><circle cx="600" cy="170" r="9" fill="#111015" stroke="url(#lg)" stroke-width="2"/><circle cx="600" cy="170" r="3" fill="#fff"/><text x="578" y="164" text-anchor="end" class="ln">03 · VOLUME</text><text x="578" y="180" text-anchor="end" class="ld">groups similar cases</text><circle cx="380" cy="280" r="9" fill="#111015" stroke="url(#lg)" stroke-width="2"/><circle cx="380" cy="280" r="3" fill="#fff"/><text x="380" y="310" text-anchor="middle" class="ln">04 · SLACK HANDOFF</text><text x="380" y="326" text-anchor="middle" class="ld">draft lands for writers</text><circle cx="120" cy="280" r="9" fill="#111015" stroke="url(#lg)" stroke-width="2"/><circle cx="120" cy="280" r="3" fill="#fff"/><text x="120" y="310" text-anchor="middle" class="ln">05 · WRITER REVIEW</text><text x="120" y="326" text-anchor="middle" class="ld">approves before publish</text></svg></figure><ol class="flow"><li><b>Trigger</b><span>An engineer resolves a case and flags it.</span></li><li><b>Match</b><span>AI checks it against existing docs to find real gaps.</span></li><li><b>Count</b><span>Similar cases are grouped so volume shows what matters.</span></li><li><b>Hand off</b><span>A synthesized draft lands in Slack, where writers already work.</span></li><li><b>Review</b><span>A writer approves, edits or rejects it before anything ships.</span></li></ol><p class="t">Stitch is a read-only layer across the tools support already lives in. It meets people in their existing workflow instead of asking them to adopt a new one.</p></div></section>
+    <section class="cv-sec"><h3>GUARDRAILS</h3><div><div class="rules"><div><b>Read-only</b><span>It reads upstream systems and never rewrites them.</span></div><div><b>Zero auto-publish</b><span>Every AI draft is reviewed by a human writer first.</span></div><div><b>Sandboxed first</b><span>Built in a safe environment until security review clears production.</span></div></div><p class="t" style="margin-top:16px">The AI does the gathering. People keep the judgment.</p></div></section>
+    <section class="cv-sec"><h3>THE TARGET</h3><div><div class="stat"><div><strong>1 hr → 15 min</strong><span>Target time-to-context on a complex ticket</span></div><div><strong>100%</strong><span>Of closed cases get a structured summary</span></div></div><p class="t">Phase 2 imagines turning the same signal outward, into a community space where customers help improve the docs.</p></div></section>
+    <section class="cv-sec"><h3>WHAT I LEARNED</h3><div><p class="t">The hardest part wasn’t the AI. It was earning trust from teams with different worries, from precision to security, and designing guardrails that answered each of them. Those conversations shaped the product more than any model choice did.</p></div></section>
+  </article>
+</div>
+
+<div class="cvwrap cs" id="cs-hands-on" role="dialog" aria-modal="true" aria-label="Hands On case study">
+  <div class="cv-bar"><span class="crumb">CASE STUDY 02</span><button class="csClose" aria-label="Close case study">Close ✕</button></div>
+  <article class="paper">
+    <header class="cs-head"><div class="k">CASE STUDY · PURDUE DESIGN &amp; INNOVATION</div><h2>Hands On</h2>
+      <p class="lede">A rehab aid for climbers coming back from hand injuries.</p>
+      <dl class="cs-meta"><div><dt>ROLE</dt><dd>Team lead for five designers</dd></div><div><dt>RECOGNITION</dt><dd>2nd place, Design showcase</dd></div><div><dt>METHODS</dt><dd>User interviews, sketching, CAD, 3D printing</dd></div></dl>
+    </header>
+    <section class="cv-sec"><h3>STARTING WIDE</h3><div><figure class="shot"><img src="handson-ideation.jpg" alt="Ideation sketches: modular crash pads, projected climbing routes and a VR headset" loading="lazy"><figcaption>EARLY IDEATION · HOW MIGHT WE MAKE ROCK CLIMBING MORE ACCESSIBLE?</figcaption></figure><p class="t">We started with a broad question: how might we make climbing more accessible and beginner friendly? The first sketches went everywhere, from foldable crash pads to projected routes to VR training.</p></div></section>
+    <section class="cv-sec"><h3>LISTENING</h3><div><p class="t">I interviewed climbers at college, and the physical therapist who helped me recover from a shoulder dislocation. Those conversations narrowed the brief. The sharper need wasn’t getting people onto the wall. It was helping climbers recover from hand injuries and get back to it.</p></div></section>
+    <section class="cv-sec"><h3>THE CONCEPT</h3><div><figure class="shot narrow"><img src="handson-ring.jpg" alt="Concept sketch: silicone ring with a tri-ring core and five finger loops" loading="lazy"><figcaption>SILICONE · TRI-RING CORE · ADJUSTABLE TENSION</figcaption></figure><p class="t">A silicone ring with a customizable tri-ring core, plus five finger loops with notches to adjust stretch tension as the hand gets stronger.</p></div></section>
+    <section class="cv-sec"><h3>MAKING IT</h3><div><p class="t">We moved from sketches to CAD, 3D-printed the molds and cast the prototype in silicone. I led the team from the first interviews through to the physical prototype.</p></div></section>
+  </article>
+</div>
+
+<div class="cvwrap cs" id="cs-stockher" role="dialog" aria-modal="true" aria-label="Stock(H)er case study">
+  <div class="cv-bar"><span class="crumb">CASE STUDY 03</span><button class="csClose" aria-label="Close case study">Close ✕</button></div>
+  <article class="paper">
+    <header class="cs-head"><div class="k">CASE STUDY · INNOVATEHER HACKATHON · 2025</div><h2>Stock(H)er</h2>
+      <p class="lede">Professional-grade stock analysis for people who aren’t professionals.</p>
+      <dl class="cs-meta"><div><dt>TEAM</dt><dd>Ananya Tiwari and Udaya Tejas</dd></div><div><dt>RECOGNITION</dt><dd>3rd place overall</dd></div><div><dt>BUILT WITH</dt><dd>C, Marketstack, Financial Modeling Prep, Gen AI</dd></div></dl>
+    </header>
+    <section class="cv-sec"><h3>THE BACKSTORY</h3><div><figure class="shot narrow" style="max-width:340px"><img src="stockher-win.jpg" alt="Ananya and Udaya Tejas holding certificates under the StockHer 3rd place slide" loading="lazy"><figcaption>INNOVATEHER · 3RD PLACE OVERALL</figcaption></figure><p class="t">I was on the InnovateHer board, so I was helping run the hackathon and competing in it at the same time. The name was a joke: it’s about stocks, and the hackathon was InnovateHer. We honestly didn’t think we’d win.</p></div></section>
+    <section class="cv-sec"><h3>THE GAP</h3><div><p class="t">Retail investing keeps growing, but serious analysis tools are built for people who already know what a cash flow statement is. We wanted anyone to be able to look up a NASDAQ stock and actually understand it.</p></div></section>
+    <section class="cv-sec"><h3>WHAT IT DOES</h3><div><ol class="flow"><li><b>Look up</b><span>Any NASDAQ-listed stock.</span></li><li><b>Chart</b><span>Color-coded price changes across timeframes.</span></li><li><b>Fundamentals</b><span>Income, balance sheet and cash flow data.</span></li><li><b>Analyze</b><span>Basic and advanced AI analysis layers.</span></li><li><b>Recommend</b><span>Suggestions built from multiple data points.</span></li></ol></div></section>
+    <section class="cv-sec"><h3>HOW WE BUILT IT</h3><div><p class="t">We wrote it in C as a command-line tool, with hash tables for keyword tracking and our own algorithms for basic technical analysis. It pulls live prices from Marketstack and detailed financials from Financial Modeling Prep, then passes them to an LLM for the AI layer.</p><p class="t">The command line was our biggest constraint. With no charts to lean on, every screen had to be readable at a glance, which taught me that user-focused design matters even in a terminal.</p></div></section>
+    <section class="cv-sec"><h3>WHAT’S NEXT</h3><div><p class="t">The project stopped at InnovateHer, but the ideas we listed for next were more exchanges beyond NASDAQ, portfolio tracking, and a web interface.</p><p class="t"><a href="https://devpost.com/software/stock-wise-girly-edition" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:3px">SEE IT ON DEVPOST ↗</a></p></div></section>
+  </article>
+</div>
+
+<div class="cvwrap" id="cv" role="dialog" aria-modal="true" aria-label="Résumé">
+  <div class="cv-bar">
+    <a class="primary" href="resume.pdf" download="Ananya-Tiwari-Resume.pdf">Download PDF ↓</a>
+    <button id="cvClose" aria-label="Close résumé">Close ✕</button>
+  </div>
+  <article class="paper">
+    <header class="cv-head"><figure class="pic sm"><img src="portrait.jpg?v=3" alt="Ananya Tiwari" width="1000" height="750"></figure>
+      <div><h2>Ananya Tiwari</h2>
+        <div class="cv-meta"><span>NEW ORLEANS, LA</span><a href="mailto:ananya6304@gmail.com">ananya6304@gmail.com</a><a href="https://www.linkedin.com/in/ananyatw/" target="_blank" rel="noopener">linkedin.com/in/ananyatw</a><a href="https://ananyatw.github.io" target="_blank" rel="noopener">ananyatw.github.io</a></div>
+      </div>
+    </header>
+
+    <section class="cv-sec"><h3>EXPERIENCE</h3><div>
+      <div class="cv-item">
+        <div class="cv-row"><h4>Copado Inc.</h4><span class="d">JUNE 2025 – PRESENT</span></div>
+        <div class="cv-role"><span>DevOps Support Engineer</span><span>NEW ORLEANS, LA</span></div>
+        <ul>
+          <li>Spearheaded design and deployment of Copado’s Support Triage System and Omni-Channel Routing in Salesforce, modernizing case handling across global teams.</li>
+          <li>Supported day-to-day technical case resolution and process optimization across Salesforce, Copado Pipelines, and integrated DevOps toolchains.</li>
+          <li>Architected <em>Project Stitch</em>, a read-only pipeline synthesizing Salesforce cases and customer-facing docs into AI-generated summaries, cutting MTTR through cross-system data mapping. It won Copado’s company-wide innovation vote.</li>
+          <li>Defined autonomous agent use cases (CopadoVibe) with executive and technical stakeholders, mapping the first user pathways across plan, build, test, and release. This laid the UX foundation for human–agent collaboration in a greenfield, company-level AI initiative.</li>
+        </ul>
+      </div>
+      <div class="cv-item">
+        <div class="cv-row"><h4>International Data Corporation</h4><span class="d">JUNE 2024 – AUG 2024</span></div>
+        <div class="cv-role"><span>Research Analyst Intern</span><span>DUBAI, UAE</span></div>
+        <ul><li>Researched cloud and generative AI across MENA, identifying 12 emerging trends and authoring 2 reports on cloud adoption and GenAI use cases covering $1B+ in regional technology spending. The work informed a strategic shift to hybrid multicloud.</li></ul>
+      </div>
+    </div></section>
+
+    <section class="cv-sec"><h3>PROJECTS</h3><div>
+      <div class="cv-item">
+        <div class="cv-row"><h4>Stock(H)er<span class="cv-badge">3RD PLACE · INNOVATEHER 2025</span></h4></div>
+        <p>A full-stack financial analysis platform. It integrates 5 APIs (FMP, MarketStack, ChatGPT, Groq, Auth0) to deliver real-time, AI-powered insights on NASDAQ equities behind secure auth.</p>
+      </div>
+      <div class="cv-item">
+        <div class="cv-row"><h4>Hands On<span class="cv-badge">2ND PLACE · DESIGN &amp; INNOVATION</span></h4></div>
+        <p>Product development and user research. I led 5 designers on a rehabilitation aid for climbing hand injuries, taking it from user interviews through 3D-printed silicone molds, and won a $600 prize.</p>
+      </div>
+    </div></section>
+
+    <section class="cv-sec"><h3>LEADERSHIP</h3><div>
+      <div class="cv-item">
+        <div class="cv-row"><h4>InnovateHer</h4><span class="d">AUG 2024 – PRESENT</span></div>
+        <div class="cv-role"><span>Executive Member, Communications Committee</span><span>PURDUE UNIVERSITY</span></div>
+        <p>Led outreach for a 36-hour hackathon that drew 260+ attendees and 40% more participation from underrepresented groups, with campaigns reaching 10,000+ tech enthusiasts.</p>
+      </div>
+    </div></section>
+
+    <section class="cv-sec"><h3>EDUCATION</h3><div>
+      <div class="cv-item">
+        <div class="cv-row"><h4>Purdue University</h4><span class="d">MAY 2025</span></div>
+        <div class="cv-role"><span>B.S. Computer and Information Technology · Minor in Design and Innovation</span><span>WEST LAFAYETTE, IN</span></div>
+      </div>
+      <div class="cv-kv" style="margin-top:18px">
+        <b>CERTIFICATIONS</b><span>Copado AI; Copado Fundamentals I &amp; II; Source Format Pipeline; Google Cybersecurity; Specialized Machine Learning</span>
+        <b>LANGUAGES</b><span>English and Hindi (fluent); Arabic and Spanish (beginner)</span>
+      </div>
+    </div></section>
+
+    <section class="cv-sec"><h3>SKILLS</h3><div class="cv-kv">
+      <b>PLATFORMS</b><span>Salesforce, Copado, Docker, AWS, Git, Linux &amp; Unix administration, Windows Server, VMware vSphere &amp; ESXi, Wireshark, database management, system architecture</span>
+      <b>LANGUAGES &amp; DESIGN</b><span>Python, Java, SQL, C, PHP, HTML &amp; CSS; CAD, 3D printing, rapid prototyping, user research, design thinking</span>
+    </div></section>
+  </article>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================================================
+   EDIT YOUR STORY HERE
+   label   → annotation pinned to the blob
+   anchor  → where on the blob it pins (a direction, x/y/z)
+   shape   → how the blob morphs for that chapter
+   ========================================================= */
+// lon/lat → point on the globe (east to the right when facing the camera)
+function LL(lon,lat,r=1.05){const L=lon*Math.PI/180,P=lat*Math.PI/180;return[Math.cos(P)*Math.cos(L)*r,Math.sin(P)*r,-Math.cos(P)*Math.sin(L)*r];}
+const STEPS = [
+  { name:"HELLO", title:"Ananya Tiwari.", text:"A product-minded technologist who works across the whole system, from the infrastructure holding things together to the person on the other side of the screen.",
+    label:"BASED IN NEW ORLEANS", anchor:[0,.5,.87], pin:LL(-90.07,29.95),
+    shape:{form:"globe", freq:1.6, amp:.3, stretch:[1.28,.95,1.05], bend:0,   rotY:0,  x:0} },
+  { name:"PHILOSOPHY", kind:"statement",
+    statement:"Before I build anything, I watch. How people actually work, the workarounds they invent, the things they do that nobody designed for. Those habits are the real spec. As AI does more of the work, the human parts matter more, and I build systems that leave room for them.",
+    label:"", anchor:[0,1,0],
+    shape:{freq:1.2, amp:.22, stretch:[1.1,1,1.1], bend:0, rotY:0, x:2.7, scale:.78, dim:.42, form:"eye"} },
+  { name:"AI", title:"Building AI that works alongside people.", text:"At Copado, I architected Project Stitch, which turns Salesforce cases and docs into AI summaries and cuts time to resolution. It won the company-wide DemoJam.",
+    label:"", anchor:[0.65,0.5,0.45],
+    shape:{form:"knot", freq:2.0, amp:.34, stretch:[1.18,1.0,1.0],  bend:.12, rotY:-.3, x:0, scale:.88} },
+  { name:"AGENTS", title:"Designing how humans and agents build together.", text:"I defined the first autonomous-agent pathways for CopadoVibe, spanning plan, build, test and release.",
+    label:"HUMAN AT THE CENTER", anchor:[0,1,0.35], pin:[0,.05,.17],
+    shape:{form:"network", freq:1.4, amp:.38, stretch:[1.05,1.22,1.05],bend:-.1, rotY:.5,  x:0} },
+  { name:"RESEARCH", title:"Mapping where AI is heading.", text:"At IDC Dubai, identified 12 emerging cloud and GenAI trends across $1B+ in MENA tech spend.",
+    label:"IDC · DUBAI", anchor:[0,.42,.9], pin:LL(55.27,25.2),
+    shape:{form:"globe", freq:2.6, amp:.26, stretch:[1.3,.9,1.15],   bend:.18, rotY:-2.535, x:0} },
+  { name:"PROJECTS", title:"From hackathon code to 3D-printed prototypes.", text:"Stock(H)er, an AI-powered stock analyzer that took 3rd at InnovateHer. Hands On, a rehab aid for climbing injuries built with five designers.",
+    label:"", anchor:[0.55,-0.6,0.5],
+    shape:{form:"blocks", freq:1.8, amp:.36, stretch:[1.15,1.08,1.2], bend:-.15,rotY:.9,  x:0} },
+  { name:"COMMUNITY", title:"Bringing more people into tech.", text:"From InnovateHer’s 260+ person hackathon to tech sessions for New Orleans high-schoolers with HEROES and Women+ in Tech SELA.",
+    label:"NOLA TECH COMMUNITY", anchor:[0,.6,.8], pin:[0,.19,.26],
+    shape:{form:"crowd", freq:2.2, amp:.3, stretch:[1.2,1.0,1.1],    bend:.08, rotY:-.4, x:0} },
+  { name:"NEXT", title:"Next: building the customer’s digital twin.", text:"One living, unified record of every customer environment, with AI agents on top that stay accurate, private and accountable.",
+    label:"CUSTOMER DIGITAL TWIN", anchor:[0.35,0.75,0.5], pinTwin:true,
+    shape:{freq:1.7, amp:.28, stretch:[1.1,1.15,1.05], bend:0, rotY:0, x:0, scale:.62, twin:1} },
+  { name:"CONTACT", title:"", text:"", label:"", anchor:[0,1,0],
+    shape:{freq:3.0, amp:.09, stretch:[1,1,1],         bend:0,   rotY:0,   x:0, scale:.72, dim:.4} },
+];
+
+/* ---------- palette (top → middle → bottom) ---------- */
+const C0=[0.42,0.36,1.0], C1=[0.93,0.30,0.72], C2=[1.0,0.71,0.36];
+
+/* ---------- shared noise (identical in JS & GLSL) ---------- */
+function field(x,y,z,t,f){
+  return Math.sin(x*f+t*.9)*.5
+       + Math.sin(y*f*1.27+t*.7+z*1.3)*.35
+       + Math.sin(z*f*.83+t*1.13+x*.9)*.4
+       + Math.sin((x+y+z)*f*.6+t*.5)*.3;
+}
+const GLSL_FIELD = `
+float field(vec3 p,float t,float f){
+  return sin(p.x*f+t*.9)*.5
+       + sin(p.y*f*1.27+t*.7+p.z*1.3)*.35
+       + sin(p.z*f*.83+t*1.13+p.x*.9)*.4
+       + sin((p.x+p.y+p.z)*f*.6+t*.5)*.3;
+}`;
+
+/* ---------- build DOM for steps ---------- */
+const stepsEl=document.getElementById('steps'), capsEl=document.getElementById('captions'), ticksEl=document.getElementById('ticks');
+STEPS.forEach((s,i)=>{
+  const sec=document.createElement('section'); sec.className='step'; sec.id='s'+i; stepsEl.appendChild(sec);
+  const c=document.createElement('div'); c.className='cap';
+  if(s.title) c.innerHTML=`<div class="k">${String(i+1).padStart(2,'0')} / ${s.name}</div><h2>${s.title}</h2>${s.text?`<p>${s.text}</p>`:''}`;
+  capsEl.appendChild(c);
+  const b=document.createElement('button'); b.setAttribute('aria-label','Go to '+s.name.toLowerCase()); b.dataset.name=s.name;
+  b.onclick=()=>sec.scrollIntoView({behavior:'smooth'}); ticksEl.appendChild(b);
+});
+document.getElementById('yr').textContent=new Date().getFullYear();
+const caps=[...capsEl.children], ticks=[...ticksEl.children];
+const stmtStep=STEPS.find(s=>s.kind==='statement');
+if(stmtStep) document.getElementById('stmt').innerHTML=stmtStep.statement.split(' ')
+  .map((w,i)=>`<span style="--d:${i*28}">${w}</span>`).join(' ');
+
+/* =========================================================
+   LOADER: your name, assembled from particles
+   ========================================================= */
+const lc=document.getElementById('loadCanvas'), lx=lc.getContext('2d');
+const LW=lc.width, LH=lc.height, LPTS=[];
+function buildName(){
+  const o=document.createElement('canvas'); o.width=LW; o.height=LH; const ox=o.getContext('2d');
+  ox.fillStyle='#fff'; ox.textAlign='center'; ox.textBaseline='middle';
+  ox.font='500 250px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
+  if(ox.letterSpacing!==undefined) ox.letterSpacing='-4px';
+  ox.fillText('ananya',LW/2,LH/2+6);
+  const d=ox.getImageData(0,0,LW,LH).data, step=5;
+  let minX=LW,maxX=0;
+  for(let y=0;y<LH;y+=step)for(let x=0;x<LW;x+=step){
+    if(d[(y*LW+x)*4+3]>128){
+      const a=Math.random()*6.283, r=260+Math.random()*420;
+      LPTS.push({tx:x+(Math.random()-.5)*2,ty:y+(Math.random()-.5)*2,sx:LW/2+Math.cos(a)*r,sy:LH/2+Math.sin(a)*r*.6,r:Math.random(),dl:Math.random()*.45});
+      minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+    }
+  }
+  LPTS.forEach(p=>p.g=(p.tx-minX)/Math.max(1,maxX-minX));
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+function grad(g){g=Math.max(0,Math.min(1,g));const a=g<.5?C0:C1,b=g<.5?C1:C2,t=g<.5?g*2:(g-.5)*2;return[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)].map(v=>v*255|0);}
+let loadT0=performance.now(), loading=true, ready=false, exitT=null, built=false;
+(document.fonts&&document.fonts.load ? Promise.race([document.fonts.load('500 250px "Inter Tight"'),new Promise(r=>setTimeout(r,900))]) : Promise.resolve())
+  .then(()=>{ buildName(); built=true; loadT0=performance.now(); });
+const ease=t=>1-Math.pow(1-t,3), easeIn=t=>t*t*t;
+function drawLoader(now){
+  if(!loading) return;
+  lx.clearRect(0,0,LW,LH);
+  if(!built){ requestAnimationFrame(drawLoader); return; }
+  const t=(now-loadT0)/1000, p01=ease(Math.min(t/2.3,1));
+  const ex = exitT==null?0:Math.min(1,(now-exitT)/700);
+  for(const p of LPTS){
+    const k=ease(Math.max(0,Math.min(1,(p01-p.dl)/(1-p.dl))));
+    let x=lerp(p.sx,p.tx,k), y=lerp(p.sy,p.ty,k);
+    // gentle drift once settled
+    x+=Math.sin(t*1.7+p.r*20)*.9*k; y+=Math.cos(t*1.3+p.r*17)*.9*k;
+    if(ex>0){ const e=easeIn(ex); x=lerp(x,LW/2,e); y=lerp(y,LH*.18,e); }
+    const [cr,cg,cb]=grad(p.g);
+    const a=(.25+.75*k)*(.6+.4*Math.sin(t*2.4+p.r*12))*(1-ex*.9);
+    lx.fillStyle=`rgba(${cr},${cg},${cb},${a})`;
+    lx.beginPath(); lx.arc(x,y,(1.5+p.r*1.1)*(1-ex*.5),0,6.283); lx.fill();
+  }
+  const pc=Math.floor(100*p01);
+  document.getElementById('pct').textContent=String(pc).padStart(3,'0');
+  if(exitT==null && pc>=100 && ready && t>2.9){ exitT=now; document.getElementById('loader').classList.add('leaving'); }
+  if(exitT!=null && ex>=1){ finishLoad(); return; }
+  requestAnimationFrame(drawLoader);
+}
+requestAnimationFrame(drawLoader);
+
+/* =========================================================
+   MAIN SCENE
+   ========================================================= */
+let introStart=null;
+function finishLoad(){ loading=false; document.getElementById('loader').classList.add('done'); introStart=performance.now(); }
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = innerWidth<700;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,alpha:false});
+const DPR=Math.min(devicePixelRatio,2);
+renderer.setPixelRatio(DPR); renderer.setClearColor(0x0b0b0d,1);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,1,.1,100);
+
+/* blob particles */
+const N = mobile?24000:48000;
+const pos=new Float32Array(N*3), jit=new Float32Array(N), rnd=new Float32Array(N);
+for(let i=0;i<N;i++){
+  const y=1-(i+.5)/N*2, r=Math.sqrt(1-y*y), th=i*2.39996323;
+  // tiny angular jitter so it reads as organic, not a lattice
+  let x=Math.cos(th)*r+(Math.random()-.5)*.02, z=Math.sin(th)*r+(Math.random()-.5)*.02, yy=y+(Math.random()-.5)*.02;
+  const l=Math.hypot(x,yy,z); pos.set([x/l,yy/l,z/l],i*3);
+  const u=Math.random(); jit[i]=(u<.85? (Math.random()-.5)*.05 : -Math.random()*.22); // mostly shell, some inner haze
+  rnd[i]=Math.random();
+}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const jr=new Float32Array(N*2); for(let i=0;i<N;i++){jr[i*2]=jit[i];jr[i*2+1]=rnd[i];}
+geo.setAttribute('aJR',new THREE.BufferAttribute(jr,2));
+
+/* ---------- chapter forms: the particles become a rough picture of each chapter ---------- */
+const FORMS=['eye','knot','network','globe','blocks','crowd'];
+const R=Math.random, rs=a=>(R()-.5)*a;
+const sphPt=r=>{const u=R()*2-1,a=R()*6.2832,q=Math.sqrt(1-u*u);return[q*Math.cos(a)*r,u*r,q*Math.sin(a)*r];};
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+// network graph: a hub plus 12 agents, each linked to its nearest neighbours
+const NET=(()=>{const t=(1+Math.sqrt(5))/2, v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]]
+  .map((p,i)=>{const l=Math.hypot(...p),k=(.95+((i*37)%7)/30)/l;return p.map(c=>c*k);});
+  const nodes=[[0,0,0],...v], edges=[];
+  for(let i=1;i<nodes.length;i++){const d=nodes.map((q,j)=>[Math.hypot(q[0]-nodes[i][0],q[1]-nodes[i][1],q[2]-nodes[i][2]),j]).filter(x=>x[1]>0&&x[1]!==i).sort((a,b)=>a[0]-b[0]);
+    edges.push([i,d[0][1]],[i,d[1][1]]); if(i%2) edges.push([i,0]);}
+  return {nodes,edges};})();
+const CUBES=[[-.8,-.75,0],[0,-.75,.05],[.8,-.75,-.05],[-.4,.05,.05],[.4,.05,-.05],[.05,1.0,0]];
+const CROWD=(()=>{const o=[[0,0,0,.22]];[[.55,6],[1.0,11],[1.45,16]].forEach(([r,n],k)=>{for(let i=0;i<n;i++){const a=i/n*6.2832+k*.4;o.push([Math.cos(a)*r,0,Math.sin(a)*r,.1+.02*((i*7)%3)]);}});return o;})();
+const LAND=[
+ [[-168,66],[-156,71],[-140,70],[-125,70],[-95,72],[-80,73],[-62,66],[-56,52],[-66,45],[-70,42],[-76,35],[-81,31],[-80,25],[-83,29],[-90,30],[-97,27],[-97,21],[-90,21],[-87,15],[-83,9],[-79,8],[-85,11],[-92,15],[-105,20],[-110,24],[-115,30],[-118,34],[-124,40],[-124,48],[-133,56],[-150,60],[-165,60]],
+ [[-55,60],[-45,60],[-20,70],[-20,80],[-60,82],[-70,76],[-55,68]],
+ [[-80,9],[-75,11],[-62,11],[-50,0],[-35,-5],[-39,-15],[-48,-26],[-58,-38],[-65,-42],[-68,-52],[-74,-52],[-73,-40],[-71,-20],[-76,-14],[-81,-5],[-80,1]],
+ [[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,58],[5,62],[15,69],[28,71],[40,67],[45,60],[40,48],[30,45],[28,41],[22,37],[15,38],[12,44],[8,44],[3,42],[-5,36]],
+ [[-5,50],[1,51],[0,53],[-3,56],[-5,58],[-6,55]],
+ [[-17,15],[-17,21],[-10,30],[-6,36],[10,37],[20,32],[32,31],[34,28],[43,12],[51,12],[40,-3],[40,-15],[35,-24],[32,-29],[20,-35],[17,-29],[12,-17],[13,-6],[9,3],[-8,4],[-14,10]],
+ [[34,28],[36,36],[44,37],[48,30],[56,26],[59,22],[52,16],[43,12],[39,20]],
+ [[28,41],[40,42],[48,42],[52,37],[58,25],[66,25],[72,21],[77,8],[80,15],[88,22],[92,22],[98,16],[100,5],[104,1],[104,10],[109,12],[108,21],[117,24],[122,31],[121,40],[127,39],[130,42],[141,46],[143,53],[140,60],[160,61],[180,66],[180,72],[140,73],[110,77],[80,73],[68,69],[60,68],[45,60],[40,48]],
+ [[95,5],[105,-6],[120,-9],[135,-5],[141,-3],[130,-1],[118,4],[109,2],[100,0]],
+ [[130,31],[135,34],[140,36],[142,40],[141,45],[139,40],[135,35]],
+ [[114,-22],[122,-18],[131,-12],[137,-12],[142,-11],[146,-19],[153,-25],[153,-32],[150,-37],[144,-38],[138,-35],[131,-31],[115,-34]]];
+const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;};
+const onLand=(lon,lat)=>LAND.some(P=>inPoly(lon,lat,P));
+function formPoint(name){
+  const u=R();
+  if(name==='eye'){
+    if(u<.38){const x=rs(2.7),sg=R()<.5?1:-1;return[x+rs(.03),sg*.62*(1-(x/1.35)**2)+rs(.03),rs(.05)];}
+    if(u<.68){const a=R()*6.2832,r=.34+R()*.15;return[Math.cos(a)*r,Math.sin(a)*r,.12+rs(.03)];}
+    if(u<.82){const a=R()*6.2832,r=Math.sqrt(R())*.17;return[Math.cos(a)*r,Math.sin(a)*r,.16];}
+    if(u<.9){const i=Math.floor(R()*9),x0=-1+i*.25,y0=.62*(1-(x0/1.35)**2),t=R()*.24;return[x0*(1+t*.3),y0+t,rs(.02)];}
+    const x=rs(2.5),lim=.6*(1-(x/1.35)**2);return[x,rs(2*lim),rs(.08)];
+  }
+  if(name==='knot'){const t=R()*6.2832,r=Math.cos(3*t)+2.2;return add([r*Math.cos(2*t)*.42,r*Math.sin(2*t)*.42,-Math.sin(3*t)*.42],sphPt(.11*Math.sqrt(R())));}
+  if(name==='network'){
+    if(u<.42){const i=Math.floor(R()*NET.nodes.length);return add(NET.nodes[i],sphPt(i?.085:.17));}
+    const [a,b]=NET.edges[Math.floor(R()*NET.edges.length)],A=NET.nodes[a],B=NET.nodes[b],t=R();
+    return[A[0]+(B[0]-A[0])*t+rs(.02),A[1]+(B[1]-A[1])*t+rs(.02),A[2]+(B[2]-A[2])*t+rs(.02)];
+  }
+  if(name==='globe'){
+    if(u<.62){for(let t=0;t<400;t++){const lat=Math.asin(R()*2-1)*180/Math.PI,lon=R()*360-180;if(onLand(lon,lat))return LL(lon,lat,1.05+rs(.012));}}
+    if(u<.76){const lat=(Math.floor(R()*7)-3)*30,lon=R()*360-180;return LL(lon,lat,1.05);}
+    if(u<.88){const lon=Math.floor(R()*12)*30-180,lat=R()*180-90;return LL(lon,lat,1.05);}
+    return sphPt(1.05);
+  }
+  if(name==='blocks'){
+    const C=CUBES[Math.floor(R()*CUBES.length)],h=.33,ax=Math.floor(R()*3),p=[0,0,0];
+    if(u<.62){for(let k=0;k<3;k++)p[k]=k===ax?rs(2*h):(R()<.5?-h:h);}
+    else{for(let k=0;k<3;k++)p[k]=k===ax?(R()<.5?-h:h):rs(2*h);}
+    return add(C,add(p,sphPt(.008)));
+  }
+  // crowd: people gathered in rings, seen from slightly above
+  const o=R()<.1?CROWD[0]:CROWD[1+Math.floor(R()*(CROWD.length-1))],q=sphPt(o[3]),x=o[0]+q[0],y=o[1]+q[1]+(o[3]>.2?.1:0),z=o[2]+q[2],c=Math.cos(.95),sn=Math.sin(.95);
+  return[x,y*c-z*sn,y*sn+z*c];
+}
+const FORM_ARR=FORMS.map((name,fi)=>{
+  const pts=[];for(let i=0;i<N;i++)pts.push(formPoint(name));
+  pts.sort((a,b)=>b[1]-a[1]);                    // match the sphere's top-to-bottom order so the morph flows
+  const arr=new Float32Array(N*3);pts.forEach((p,i)=>arr.set(p,i*3));
+  geo.setAttribute('aS'+fi,new THREE.BufferAttribute(arr,3));
+  return arr;
+});
+// for each chapter with a form, pin its label to the form's outermost point in the label's direction
+STEPS.forEach(st=>{const fi=FORMS.indexOf(st.shape.form);if(fi<0)return;const A=FORM_ARR[fi],[dx,dy,dz]=st.anchor,l=Math.hypot(dx,dy,dz);
+  if(st.pin){let bd=1e9,bi=0;const[qx,qy,qz]=st.pin;for(let i=0;i<N;i++){const d=(A[i*3]-qx)**2+(A[i*3+1]-qy)**2+(A[i*3+2]-qz)**2;if(d<bd){bd=d;bi=i;}}st.aIdx=bi;return;}
+  let best=-1e9,bi=0;for(let i=0;i<N;i++){const d=(A[i*3]*dx+A[i*3+1]*dy+A[i*3+2]*dz)/l;if(d>best){best=d;bi=i;}}st.aIdx=bi;});
+
+const U={
+  uTime:{value:0}, uFreq:{value:1.6}, uAmp:{value:.18}, uStretch:{value:new THREE.Vector3(1.28,.95,1.05)},
+  uBend:{value:0}, uIntro:{value:0}, uDim:{value:1}, uHover:{value:0}, uHoverDir:{value:new THREE.Vector3(0,0,1)}, uScale:{value:1}, uWa:{value:new THREE.Vector3()}, uWb:{value:new THREE.Vector3()}, uPix:{value:DPR}, uSize:{value:mobile?2.4:2.0},
+  uC0:{value:new THREE.Vector3(...C0)}, uC1:{value:new THREE.Vector3(...C1)}, uC2:{value:new THREE.Vector3(...C2)},
+};
+const mat=new THREE.ShaderMaterial({
+  uniforms:U, transparent:true, depthWrite:false, blending:THREE.NormalBlending,
+  vertexShader:`
+    attribute vec2 aJR; attribute vec3 aS0,aS1,aS2,aS3,aS4,aS5; uniform vec3 uWa,uWb;
+    uniform float uTime,uFreq,uAmp,uBend,uIntro,uScale,uPix,uSize,uDim,uHover; uniform vec3 uStretch,uC0,uC1,uC2,uHoverDir;
+    varying vec3 vCol; varying float vA;
+    ${GLSL_FIELD}
+    vec3 shape(vec3 d){
+      float n=field(d,uTime,uFreq);
+      vec3 p=d*(1.0+uAmp*uIntro*n);
+      p*=mix(vec3(1.0),uStretch,uIntro);
+      p.x+=uBend*uIntro*(p.y*p.y-0.3);
+      return p*mix(0.42,1.0,uIntro)*uScale;
+    }
+    void main(){
+      float aJit=aJR.x, aRnd=aJR.y;
+      vec3 p=shape(position)*(1.0+aJit);
+      float ws=uWa.x+uWa.y+uWa.z+uWb.x+uWb.y+uWb.z;
+      vec3 sh=aS0*uWa.x+aS1*uWa.y+aS2*uWa.z+aS3*uWb.x+aS4*uWb.y+aS5*uWb.z;
+      vec3 shp=sh*(1.0+0.025*field(position*2.0,uTime,1.3))*mix(0.42,1.0,uIntro)*uScale;
+      p=p*(1.0-ws)+shp;
+      // breathing drift per particle
+      p+=0.012*vec3(sin(uTime*1.3+aRnd*40.0),cos(uTime*1.1+aRnd*30.0),sin(uTime*.9+aRnd*20.0));
+      vec4 mv=modelViewMatrix*vec4(p,1.0);
+      gl_Position=projectionMatrix*mv;
+      float py=mix(position.y,clamp(sh.y/max(ws,0.001)/1.3,-1.0,1.0),ws);
+      float g=clamp(0.5-0.55*py+0.12*field(position*1.7,uTime*.6,2.0),0.0,1.0);
+      vCol= g<0.5 ? mix(uC0,uC1,g*2.0) : mix(uC1,uC2,(g-0.5)*2.0);
+      float depth=smoothstep(-10.2,-7.2,mv.z);           // front brighter
+      vA=(0.45+0.55*aRnd)*mix(0.35,1.0,depth)*(aJit<-0.06?mix(0.45,1.0,ws):1.0)*uDim;
+      gl_PointSize=uSize*uPix*(0.55+aRnd*0.9)*(8.0/-mv.z);
+    }`,
+  fragmentShader:`
+    varying vec3 vCol; varying float vA;
+    void main(){
+      float d=length(gl_PointCoord-0.5); if(d>0.5) discard;
+      gl_FragColor=vec4(vCol,smoothstep(0.5,0.12,d)*vA);
+    }`
+});
+const blob=new THREE.Points(geo,mat);
+const twin=new THREE.Points(geo,mat); twin.visible=false;
+const group=new THREE.Group(); group.add(blob,twin); scene.add(group);
+
+/* starfield */
+const SN=1800, sp=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){const u=Math.random()*2-1, a=Math.random()*6.2832, q=Math.sqrt(1-u*u); const v=new THREE.Vector3(q*Math.cos(a),u,q*Math.sin(a)).multiplyScalar(18+Math.random()*25);sp.set([v.x,v.y,v.z],i*3);}
+const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9a9aa8,size:1.1*DPR,sizeAttenuation:false,transparent:true,opacity:.35,depthWrite:false}));
+scene.add(stars);
+
+/* ---------- resize ---------- */
+function resize(){
+  const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.position.z = Math.max(9.2, 6.4/Math.max(w/h,.42));
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize();
+
+/* ---------- interaction ---------- */
+const mouse={x:0,y:0,tx:0,ty:0};
+const ndc=new THREE.Vector2(9,9), ray=new THREE.Raycaster(), hitSphere=new THREE.Sphere(), hitPt=new THREE.Vector3(), hoverTarget=new THREE.Vector3(0,0,1);
+addEventListener('pointermove',e=>{mouse.tx=(e.clientX/innerWidth-.5)*2;mouse.ty=(e.clientY/innerHeight-.5)*2;ndc.set(mouse.tx,-mouse.ty);});
+addEventListener('pointerleave',()=>ndc.set(9,9));
+
+/* ---------- scroll state ---------- */
+let active=-1, inIndex=false;
+function onScroll(){
+  const i=Math.max(0,Math.min(STEPS.length-1,Math.round(scrollY/innerHeight)));
+  const inIdx=scrollY>(STEPS.length-.5)*innerHeight;
+  if(i===active && inIdx===inIndex) return; active=i; inIndex=inIdx;
+  caps.forEach((c,j)=>c.classList.toggle('on',j===i && !!STEPS[j].title && !inIdx));
+  ticks.forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.getElementById('contact').classList.toggle('on',i===STEPS.length-1 && !inIdx);
+  ['ticks','count','hint'].forEach(id=>document.getElementById(id).classList.toggle('fadeout',inIdx));
+  document.getElementById('statement').classList.toggle('on',STEPS[i].kind==='statement');
+  ticksEl.classList.toggle('nolabel',STEPS[i].kind==='statement');
+  document.getElementById('count').innerHTML=`<b>${String(i+1).padStart(2,'0')}</b> / ${String(STEPS.length).padStart(2,'0')}`;
+  document.getElementById('label').textContent=STEPS[i].label;
+  document.getElementById('hint').style.opacity=i===0?1:0;
+  labelFade=0;
+}
+addEventListener('scroll',onScroll,{passive:true});
+
+/* ---------- animated params ---------- */
+const cur={w:[0,0,0,0,0,0],twin:0,dim:1,freq:1.6,amp:.3,sx:1.28,sy:.95,sz:1.05,bend:0,rotY:.2,x:0,scale:1};
+let labelFade=0;
+const anchorEl=document.getElementById('anchor'), labelEl=document.getElementById('label'),
+      leader=document.getElementById('leader'), hud=document.getElementById('hud');
+const tmp=new THREE.Vector3(), nrm=new THREE.Vector3(), camDir=new THREE.Vector3();
+
+function anchorPoint(dir,t,idx){
+  let [x,y,z]=dir; const l=Math.hypot(x,y,z); x/=l;y/=l;z/=l;
+  const n=field(x,y,z,t,U.uFreq.value), it=U.uIntro.value, k=1+U.uAmp.value*it*n;
+  let px=x*k*lerp(1,cur.sx,it), py=y*k*lerp(1,cur.sy,it), pz=z*k*lerp(1,cur.sz,it);
+  px+=cur.bend*it*(py*py-.3);
+  const s=lerp(.42,1,it)*cur.scale, W=cur.w, ws=W.reduce((a,b)=>a+b,0);
+  let X=px*s*(1-ws), Y=py*s*(1-ws), Z=pz*s*(1-ws);
+  if(idx!=null) for(let f=0;f<6;f++) if(W[f]>.001){const A=FORM_ARR[f];X+=A[idx*3]*W[f]*s;Y+=A[idx*3+1]*W[f]*s;Z+=A[idx*3+2]*W[f]*s;}
+  return tmp.set(X,Y,Z);
+}
+
+let last=performance.now(), time=0;
+function frame(now){
+  const dt=Math.min((now-last)/1000,.05); last=now;
+  time+=dt*(reduce?.25:1);
+  const s=STEPS[Math.max(active,0)].shape, k=1-Math.exp(-dt*2.2);
+  cur.freq=lerp(cur.freq,s.freq,k); cur.amp=lerp(cur.amp,s.amp,k);
+  cur.sx=lerp(cur.sx,s.stretch[0],k); cur.sy=lerp(cur.sy,s.stretch[1],k); cur.sz=lerp(cur.sz,s.stretch[2],k);
+  cur.bend=lerp(cur.bend,s.bend,k); cur.rotY=lerp(cur.rotY,s.rotY,k); cur.x=lerp(cur.x,s.x,k);
+  cur.scale=lerp(cur.scale,s.scale||1,k);
+  { const fi=FORMS.indexOf(s.form); for(let f=0;f<6;f++) cur.w[f]=lerp(cur.w[f],f===fi?1:0,k*1.2);
+    U.uWa.value.set(cur.w[0],cur.w[1],cur.w[2]); U.uWb.value.set(cur.w[3],cur.w[4],cur.w[5]);
+    const ws=cur.w.reduce((a,b)=>a+b,0); blob.rotation.y=Math.sin(time*.22)*.18*ws; } cur.dim=lerp(cur.dim,inIndex?.3:(s.dim||1),k); cur.twin=lerp(cur.twin,s.twin||0,k);
+  { const sep=cur.twin*(innerWidth<640?.7:1.15); blob.position.x=-sep; twin.position.x=sep;
+    twin.scale.setScalar(Math.max(cur.twin,.001)); twin.visible=cur.twin>.01; } U.uDim.value=cur.dim;
+
+  const intro = introStart==null?0:Math.min(1,(now-introStart)/2200);
+  U.uIntro.value = 1-Math.pow(1-intro,3);
+  U.uTime.value=time*.55; U.uFreq.value=cur.freq; U.uAmp.value=cur.amp;
+  U.uStretch.value.set(cur.sx,cur.sy,cur.sz); U.uBend.value=cur.bend; U.uScale.value=cur.scale;
+
+  mouse.x=lerp(mouse.x,mouse.tx,k); mouse.y=lerp(mouse.y,mouse.ty,k);
+  group.rotation.set(-.12+mouse.y*.18 + Math.sin(time*.23)*.06, cur.rotY+mouse.x*.3+Math.sin(time*.17)*.12, Math.sin(time*.13)*.05);
+  group.position.x=cur.x*(innerWidth<900?0:1); group.position.y=innerWidth<640?.45:.36;
+  stars.rotation.y=time*.006; stars.rotation.x=mouse.y*.03;
+
+  renderer.render(scene,camera);
+
+  /* annotation */
+  const st=STEPS[Math.max(active,0)];
+  labelFade=Math.min(1,labelFade+dt*1.4);
+  const show = !inIndex && st.label && U.uIntro.value>.95 && labelFade>.55;
+  group.updateMatrixWorld();
+  const pinObj=st.pinTwin?twin:blob;
+  const p=anchorPoint(st.anchor,U.uTime.value,st.aIdx).applyMatrix4(pinObj.matrixWorld);
+  // is the anchor facing the camera?
+  nrm.copy(p).sub(pinObj.getWorldPosition(new THREE.Vector3())).normalize(); camDir.copy(camera.position).sub(p).normalize();
+  const facing=nrm.dot(camDir)>-.05;
+  p.project(camera);
+  const ax=(p.x*.5+.5)*innerWidth, ay=(-p.y*.5+.5)*innerHeight;
+  const lw=labelEl.offsetWidth+40;
+  let right = ax>innerWidth*.5;
+  if(right && ax+90+lw>innerWidth-16) right=false;
+  if(!right && ax-90-lw<16) right=true;
+  const up = ay<innerHeight*.35;
+  const dx=(right?1:-1)*Math.min(90,innerWidth*.12), dy= up? -60 : -70;
+  let lx2=ax+dx, ly2=ay+dy;
+  // keep the whole label on screen (narrow phones): slide it in and lift it so the leader still reaches it
+  const tw=lw-40;
+  if(right && lx2+14+tw>innerWidth-12){ const nx=innerWidth-12-tw-14; ly2-=Math.min(60,lx2-nx); lx2=nx; }
+  if(!right && lx2-24-tw<12){ const nx=12+tw+24; ly2-=Math.min(60,nx-lx2); lx2=nx; }
+  anchorEl.style.transform=`translate(${ax}px,${ay}px)`; anchorEl.style.left='0';anchorEl.style.top='0';
+  leader.setAttribute('x1',ax+(right?6:-6)); leader.setAttribute('y1',ay-6);
+  leader.setAttribute('x2',lx2); leader.setAttribute('y2',ly2);
+  labelEl.className='label'+(right?'':' left');
+  labelEl.style.left=(lx2+(right?14:-24))+'px'; labelEl.style.top=ly2+'px';
+  const vis=show&&facing;
+  [anchorEl,labelEl,hud].forEach(el=>el.classList.toggle('hide',!vis));
+
+  requestAnimationFrame(frame);
+}
+onScroll();
+ready=true;
+requestAnimationFrame(frame);
+/* ---------- résumé viewer ---------- */
+const cv=document.getElementById('cv');
+function openCV(){ cv.classList.add('on'); cv.scrollTop=0; document.documentElement.style.overflow='hidden'; history.replaceState(null,'','#resume'); }
+function closeCV(){ cv.classList.remove('on'); document.documentElement.style.overflow=''; history.replaceState(null,'',location.pathname+location.search); }
+document.querySelectorAll('[data-cv]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openCV();}));
+document.getElementById('cvClose').onclick=closeCV;
+cv.addEventListener('click',e=>{ if(e.target===cv) closeCV(); });
+addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(cv.classList.contains('on')) closeCV(); document.querySelectorAll('.cs.on').forEach(closeCS); });
+if(location.hash==='#resume') openCV();
+/* ---------- case studies ---------- */
+function openCS(id){ const el=document.getElementById('cs-'+id); if(!el) return; el.classList.add('on'); el.scrollTop=0; document.documentElement.style.overflow='hidden'; history.replaceState(null,'','#'+id); }
+function closeCS(el){ el.classList.remove('on'); document.documentElement.style.overflow=''; history.replaceState(null,'',location.pathname+location.search); }
+document.querySelectorAll('[data-cs]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openCS(a.dataset.cs);}));
+document.querySelectorAll('.cs').forEach(el=>{ el.querySelector('.csClose').onclick=()=>closeCS(el); el.addEventListener('click',e=>{ if(e.target===el) closeCS(el); }); });
+if(['#stitch','#hands-on','#stockher'].includes(location.hash)) openCS(location.hash.slice(1));
+</script>
+<div id="mailToast" role="status" aria-live="polite"></div>
+<script>
+document.querySelectorAll('[data-email]').forEach(a=>a.addEventListener('click',()=>{
+  const addr=a.dataset.email, t=document.getElementById('mailToast');
+  const show=msg=>{t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200);};
+  (navigator.clipboard?navigator.clipboard.writeText(addr):Promise.reject()).then(
+    ()=>show('Copied '+addr),()=>show(addr));
+}));
+</script>
+</body>
+</html>
