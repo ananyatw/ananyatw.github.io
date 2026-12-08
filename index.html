@@ -627,7 +627,7 @@ const STEPS = [
   { name:"HELLO", title:"Ananya Tiwari.", text:"A product-minded technologist who works across the whole system, from the infrastructure holding things together to the person on the other side of the screen.",
     label:"BASED IN NEW ORLEANS", anchor:[0,.5,.87], pin:LL(-90.07,29.95),
     shape:{form:"globe", freq:1.6, amp:.3, stretch:[1.28,.95,1.05], bend:0,   rotY:0,  x:0} },
-  { name:"PLACES", title:"Delhi to New Orleans, the long way round.", text:"Born in Delhi. Raised in Dubai, from kindergarten through CBSE boards and the IB Diploma. Four years at Purdue in Indiana, then New Orleans since 2025. A global family, and 15 countries and counting.",
+  { name:"PLACES", title:"India to New Orleans, the long way round.", text:"Born in India, raised in Dubai, college in Indiana, now in New Orleans. A global family, and 15 countries and counting.",
     label:"", anchor:[0,1,0],
     shape:{form:"globe", freq:1.6, amp:.3, stretch:[1.28,.95,1.05], bend:0, rotY:-1.457, rotX:.95, x:0, scale:1.1, route:1} },
   { name:"PHILOSOPHY", kind:"statement",
@@ -893,7 +893,7 @@ const twin=new THREE.Points(geo,mat); twin.visible=false;
 const group=new THREE.Group(); group.add(blob,twin); scene.add(group);
 
 /* ---------- places route: glowing cities joined by particle trails ---------- */
-const CITIES=[["DELHI",77.21,28.61],["DUBAI",55.27,25.20],["WEST LAFAYETTE",-86.91,40.43],["NEW ORLEANS",-90.07,29.95]];
+const CITIES=[["INDIA",77.21,28.61],["DUBAI",55.27,25.20],["INDIANA",-86.91,40.43],["NEW ORLEANS",-90.07,29.95]];
 const route=(()=>{
   const unit=c=>{const v=LL(c[1],c[2],1);return new THREE.Vector3(...v).normalize();};
   const U3=CITIES.map(unit), A=[],B=[],P=[];
